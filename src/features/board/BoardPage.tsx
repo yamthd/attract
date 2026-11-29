@@ -69,6 +69,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const [pasteUrl, setPasteUrl] = useState<string | null>(null);
   const [pasteBar, setPasteBar] = useState(() => !readDismissed());
   const [stickerMode, setStickerMode] = useState(false);
+  const [drawerCollapsed, setDrawerCollapsed] = useState(false);
   const [armed, setArmed] = useState<Sticker | null>(null);
   const [ghost, setGhost] = useState<{ sticker: Sticker; x: number; y: number } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -202,7 +203,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
       <IdeaCanvas
         ideas={ideas}
         initial={initial}
-        bottomSpace={stickerMode ? 300 : 190}
+        bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 300) : 190}
         dropTargetId={dropTarget}
         onTap={onCardTap}
         empty={
@@ -254,6 +255,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           armed={armed}
           onArm={setArmed}
           onDragStart={startStickerDrag}
+          collapsed={drawerCollapsed}
+          onCollapsedChange={setDrawerCollapsed}
           onBrief={canBrief ? openBrief : undefined}
           briefLabel={brief ? 'เปิดบรีฟ' : board ? 'ทำบรีฟจาก EP นี้' : 'ทำบรีฟ'}
         />
