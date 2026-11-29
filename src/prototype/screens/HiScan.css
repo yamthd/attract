@@ -1,0 +1,121 @@
+:where(.s-HiScan) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiScan) a:hover {
+  color: #000;
+}
+
+:where(.s-HiScan) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiScan) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiScan) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiScan) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiScan) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiScan) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiScan) .dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiScan) .dark:hover {
+  color: #fff;
+}
+
+:where(.s-HiScan) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiScan) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiScan) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiScan) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiScan) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiScan) .bl {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:where(.s-HiScan) .stp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+:where(.s-HiScan) .dn {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-HiScan) .g {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+:where(.s-HiScan) .g span {
+  height: 52px;
+  border-radius: 8px;
+}

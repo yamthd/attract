@@ -1,0 +1,68 @@
+:where(.s-Onb1C09) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-Onb1C09) a:hover {
+  color: #000;
+}
+
+:where(.s-Onb1C09) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-Onb1C09) .mut {
+  color: var(--muted-2);
+}
+
+:where(.s-Onb1C09) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+  width: 100%;
+}
+
+:where(.s-Onb1C09) .bl {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:where(.s-Onb1C09) .h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-Onb1C09) .sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted-2);
+  line-height: 1.5;
+}
+
+:where(.s-Onb1C09) .foot {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:where(.s-Onb1C09) .txl {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-2);
+}

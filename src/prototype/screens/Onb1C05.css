@@ -1,0 +1,97 @@
+:where(.s-Onb1C05) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-Onb1C05) a:hover {
+  color: #000;
+}
+
+:where(.s-Onb1C05) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-Onb1C05) .mut {
+  color: var(--muted-2);
+}
+
+:where(.s-Onb1C05) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+  width: 100%;
+}
+
+:where(.s-Onb1C05) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-Onb1C05) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-Onb1C05) .fld {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+:where(.s-Onb1C05) .inp {
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  padding: 0 16px;
+  font: 500 15px var(--font-sans);
+  color: var(--ink);
+}
+
+:where(.s-Onb1C05) .qp {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+:where(.s-Onb1C05) .qp i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--stone);
+}
+
+:where(.s-Onb1C05) .qp i.on {
+  background: var(--ink);
+}
+
+:where(.s-Onb1C05) .h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-Onb1C05) .sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted-2);
+  line-height: 1.5;
+}
+
+:where(.s-Onb1C05) .foot {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

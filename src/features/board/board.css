@@ -1,0 +1,737 @@
+/* H1 · บอร์ด — values from the CollectBoard / HiQuickSticker / CollectPaste designs. */
+.app {
+  .board-page {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    max-width: var(--app-width);
+    margin: 0 auto;
+    overflow: hidden;
+    background-color: var(--paper);
+    background-image: radial-gradient(var(--stone) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+
+  /* ---------- Canvas ---------- */
+  .canvas {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .canvas__surface {
+    position: relative;
+  }
+
+  .canvas__empty {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 120px;
+    background: rgba(236, 236, 232, 0.85);
+    border-radius: 24px;
+  }
+
+  /* ---------- Cards ---------- */
+  .bcard {
+    position: absolute;
+    background: #fff;
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow:
+      0 12px 28px rgba(30, 30, 20, 0.12),
+      0 1px 2px rgba(30, 30, 20, 0.08);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+    transition:
+      box-shadow 0.15s ease,
+      transform 0.12s ease;
+  }
+
+  .bcard:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .bcard--lifted {
+    cursor: grabbing;
+    transition: none;
+    box-shadow:
+      0 24px 46px rgba(30, 30, 20, 0.24),
+      0 2px 4px rgba(30, 30, 20, 0.1);
+  }
+
+  .bcard--drop {
+    box-shadow:
+      0 0 0 3px var(--lime),
+      0 0 0 9px rgba(221, 243, 91, 0.35),
+      0 20px 40px rgba(30, 30, 20, 0.2);
+  }
+
+  .bcard--link {
+    width: 150px;
+  }
+
+  .bcard--image {
+    width: 160px;
+  }
+
+  .bcard__media {
+    position: relative;
+    border-radius: 13px;
+    overflow: hidden;
+    height: 212px;
+  }
+
+  .bcard__media--photo {
+    height: auto;
+    background: var(--surface-2);
+  }
+
+  .bcard__media img {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    max-height: 240px;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .bcard__cap {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    right: 64px;
+    font: 500 10px var(--font-mono);
+    line-height: 1.35;
+    color: rgba(27, 27, 24, 0.55);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bcard__cap--light {
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .btag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    font: 600 9px var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  .btag--static {
+    position: static;
+    display: inline-flex;
+  }
+
+  .bcard__play {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .src-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 30px;
+    padding: 0 10px 0 4px;
+    border-radius: 15px;
+    background: var(--surface-2);
+    font: 500 10px var(--font-mono);
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .src-chip__fav {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 10px var(--font-sans);
+    color: #fff;
+  }
+
+  .bcard__src {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .bcard--quote {
+    width: 156px;
+    padding: 14px 14px 12px;
+  }
+
+  .bcard__quote {
+    margin: 8px 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .bcard--quote .btag--static + .bcard__quote {
+    margin-top: 8px;
+  }
+
+  .bcard--quote > .bcard__quote:first-child {
+    margin-top: 0;
+  }
+
+  .bcard__mine {
+    font: 500 10px var(--font-mono);
+    color: var(--muted);
+  }
+
+  .bcard--pill {
+    height: 44px;
+    max-width: 280px;
+    padding: 0 14px 0 6px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(30, 30, 20, 0.1);
+  }
+
+  .bcard__avatar {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 16px;
+    background: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 12px var(--font-sans);
+  }
+
+  .bcard__pill-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .bcard__pill-text span {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .bcard__pill-text b {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- Header ---------- */
+  .board-head {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 18px;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+  }
+
+  .board-head > * {
+    pointer-events: auto;
+  }
+
+  .board-head__title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    padding: 4px 10px;
+    border-radius: 16px;
+    background: rgba(236, 236, 232, 0.8);
+    backdrop-filter: blur(6px);
+  }
+
+  .board-head__title h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .board-head__title p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .board-head__done {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+
+  /* ---------- Bottom: paste bar + dock ---------- */
+  .board-bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    pointer-events: none;
+  }
+
+  .board-bottom > * {
+    pointer-events: auto;
+  }
+
+  .paste-bar {
+    margin: 0 12px;
+    height: 60px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(30, 30, 20, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 0 10px;
+  }
+
+  .paste-bar__icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .paste-bar__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .paste-bar__text b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .paste-bar__text span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .paste-bar__go {
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--lime);
+    color: var(--ink);
+    font: 700 14px var(--font-sans);
+  }
+
+  .paste-bar__close {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dock__pill {
+    height: 60px;
+    border: 0;
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(30, 30, 20, 0.12);
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--ink);
+    font: 600 12px var(--font-sans);
+  }
+
+  .dock__boards {
+    padding: 0 14px 0 8px;
+    gap: 8px;
+  }
+
+  .dock__avatars {
+    display: flex;
+  }
+
+  .dock__avatars > * {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border: 3px solid #fff;
+    object-fit: cover;
+  }
+
+  .dock__avatars > * + * {
+    margin-left: -16px;
+  }
+
+  .dock__more {
+    background: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 11px var(--font-sans);
+  }
+
+  .dock__icon {
+    width: 60px;
+    justify-content: center;
+  }
+
+  .dock__cards,
+  .dock__stickers {
+    position: relative;
+    width: 34px;
+    height: 30px;
+  }
+
+  .dock__cards span {
+    position: absolute;
+    width: 20px;
+    height: 24px;
+    border-radius: 5px;
+    border: 2px solid #fff;
+  }
+
+  .dock__cards span:first-child {
+    left: 0;
+    top: 4px;
+    background: var(--moss);
+    transform: rotate(-8deg);
+  }
+
+  .dock__cards span:last-child {
+    left: 12px;
+    top: 0;
+    background: var(--olive);
+    transform: rotate(8deg);
+  }
+
+  .dock__stickers span {
+    position: absolute;
+    width: 26px;
+    height: 14px;
+    border-radius: 7px;
+  }
+
+  .dock__stickers span:first-child {
+    left: 0;
+    top: 2px;
+    background: var(--hook-bg);
+    transform: rotate(-8deg);
+  }
+
+  .dock__stickers span:last-child {
+    left: 8px;
+    top: 14px;
+    background: var(--must-bg);
+    transform: rotate(6deg);
+  }
+
+  .dock__spacer {
+    flex: 1;
+  }
+
+  .dock__fab {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border: 0;
+    border-radius: 32px;
+    background: var(--lime);
+    color: var(--ink);
+    box-shadow: 0 8px 22px rgba(120, 140, 20, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- Sticker drawer (H1s) ---------- */
+  .drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    background: #fff;
+    box-shadow: 0 -12px 30px rgba(30, 30, 20, 0.1);
+  }
+
+  .drawer__handle {
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .drawer__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .drawer__head b {
+    font-size: 15px;
+  }
+
+  .drawer__head .muted,
+  .drawer__counts {
+    font-size: 12px;
+  }
+
+  .drawer__tray {
+    position: relative;
+    height: 112px;
+    border-radius: 20px;
+    background-color: #f6f6f3;
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 10px 10px;
+  }
+
+  .drawer__hint {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .drawer__c--hook {
+    color: var(--hook-ink);
+  }
+
+  .drawer__c--must {
+    color: var(--must-ink);
+  }
+
+  .drawer__c--highlight {
+    color: var(--highlight-ink);
+  }
+}
+
+/* Stickers are also drawn as the drag ghost, outside the drawer. */
+.stk {
+  position: absolute;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(30, 30, 20, 0.12);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.stk--hook {
+  background: var(--hook-bg);
+  color: var(--hook-ink);
+}
+
+.stk--must {
+  background: var(--must-bg);
+  color: var(--must-ink);
+}
+
+.stk--highlight {
+  background: var(--highlight-bg);
+  color: var(--highlight-ink);
+}
+
+.stk--armed {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.stk--ghost {
+  position: fixed;
+  z-index: 2000;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 13px;
+  pointer-events: none;
+  transform: translate(-50%, -60%) rotate(-12deg) scale(1.1);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.28);
+}
+
+.app {
+  /* ---------- Paste (H4) & board switcher ---------- */
+  .paste__url {
+    margin: -8px 0 0;
+    font-size: 12px;
+  }
+
+  .paste-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+  }
+
+  .paste-opt--dark {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .paste-opt__icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 20px;
+    background: var(--lime);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .paste-opt__body {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .paste-opt__body b {
+    font-size: 14px;
+  }
+
+  .paste-opt__body span {
+    font-size: 12px;
+    color: var(--stone-3);
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--hairline);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .switch-row:first-child {
+    border-top: 0;
+  }
+
+  .switch-row[aria-current='page'] {
+    background: var(--lime-wash);
+  }
+
+  .switch-row__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+  }
+
+  .switch-row__body .muted {
+    font-size: 12px;
+  }
+}
+
+.app .board-page .toast {
+  z-index: 1500;
+  bottom: calc(180px + env(safe-area-inset-bottom));
+}
+
+.app .board-page--stickers .toast {
+  bottom: auto;
+  top: 96px;
+}
+
+/* Dragging cards and stickers must not select text. */
+.app .board-page {
+  user-select: none;
+  -webkit-user-select: none;
+}

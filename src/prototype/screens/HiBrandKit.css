@@ -1,0 +1,90 @@
+:where(.s-HiBrandKit) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiBrandKit) a:hover {
+  color: #000;
+}
+
+:where(.s-HiBrandKit) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiBrandKit) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiBrandKit) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiBrandKit) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiBrandKit) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiBrandKit) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiBrandKit) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiBrandKit) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiBrandKit) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiBrandKit) .txt {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+:where(.s-HiBrandKit) .as {
+  flex: none;
+  width: 80px;
+}
+
+:where(.s-HiBrandKit) .asm {
+  height: 96px;
+  border-radius: 14px;
+}
+
+:where(.s-HiBrandKit) .pr {
+  flex: none;
+  width: 148px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}

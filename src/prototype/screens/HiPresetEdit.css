@@ -1,0 +1,168 @@
+:where(.s-HiPresetEdit) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiPresetEdit) a:hover {
+  color: #000;
+}
+
+:where(.s-HiPresetEdit) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiPresetEdit) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiPresetEdit) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiPresetEdit) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiPresetEdit) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiPresetEdit) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiPresetEdit) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiPresetEdit) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiPresetEdit) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiPresetEdit) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiPresetEdit) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiPresetEdit) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-HiPresetEdit) .kit {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiPresetEdit) .pi {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 60px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+}
+
+:where(.s-HiPresetEdit) .pi:first-of-type {
+  border-top: 0;
+}
+
+:where(.s-HiPresetEdit) .th {
+  width: 36px;
+  height: 46px;
+  border-radius: 8px;
+  flex: none;
+}
+
+:where(.s-HiPresetEdit) .wh {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiPresetEdit) .sw {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  position: relative;
+  flex: none;
+}
+
+:where(.s-HiPresetEdit) .sw.on {
+  background: var(--ink);
+}
+
+:where(.s-HiPresetEdit) .sw.on::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--lime);
+}
+
+:where(.s-HiPresetEdit) .sw.off {
+  background: var(--line);
+}
+
+:where(.s-HiPresetEdit) .sw.off::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+:where(.s-HiPresetEdit) .sb {
+  flex: 1;
+  height: 52px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 9px var(--font-mono);
+}

@@ -1,0 +1,160 @@
+:where(.s-HiImageSetup) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiImageSetup) a:hover {
+  color: #000;
+}
+
+:where(.s-HiImageSetup) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiImageSetup) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiImageSetup) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiImageSetup) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiImageSetup) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiImageSetup) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiImageSetup) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiImageSetup) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiImageSetup) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiImageSetup) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiImageSetup) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiImageSetup) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiImageSetup) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-HiImageSetup) .mini {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  font-family: var(--font-sans);
+}
+
+:where(.s-HiImageSetup) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiImageSetup) .hook {
+  background: var(--hook-bg);
+  color: var(--hook-ink);
+}
+
+:where(.s-HiImageSetup) .must {
+  background: var(--must-bg);
+  color: var(--must-ink);
+}
+
+:where(.s-HiImageSetup) .hl {
+  background: var(--highlight-bg);
+  color: var(--highlight-ink);
+}
+
+:where(.s-HiImageSetup) .ck {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+:where(.s-HiImageSetup) .use {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(30, 30, 20, 0.05);
+  min-height: 104px;
+}
+
+:where(.s-HiImageSetup) .use.on {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 6px 18px rgba(30, 30, 20, 0.05);
+}
+
+:where(.s-HiImageSetup) .uc {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

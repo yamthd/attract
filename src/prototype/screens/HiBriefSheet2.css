@@ -1,0 +1,80 @@
+:where(.s-HiBriefSheet2) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiBriefSheet2) a:hover {
+  color: #000;
+}
+
+:where(.s-HiBriefSheet2) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiBriefSheet2) .paper {
+  position: relative;
+  width: 1280px;
+  height: 880px;
+  background: #fbfbf8;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+:where(.s-HiBriefSheet2) .tb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+:where(.s-HiBriefSheet2) .tb th {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 0 10px 8px;
+  border-bottom: 1.2px solid var(--ink);
+}
+
+:where(.s-HiBriefSheet2) .tb td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+:where(.s-HiBriefSheet2) .tb .f {
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+  display: block;
+}
+
+:where(.s-HiBriefSheet2) .tb .n {
+  font: 600 12px var(--font-mono);
+}
+
+:where(.s-HiBriefSheet2) .tb .t {
+  font: 500 11px var(--font-mono);
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+:where(.s-HiBriefSheet2) .sq {
+  width: 16px;
+  height: 16px;
+  border: 1.4px solid var(--ink);
+  border-radius: 3px;
+  display: inline-block;
+}
+
+:where(.s-HiBriefSheet2) .tg2 {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font: 600 9px var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+}

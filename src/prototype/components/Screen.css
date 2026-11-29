@@ -1,0 +1,21 @@
+.screen {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink);
+}
+
+.screen--dots,
+.screen--dots-strong {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.screen--dots-strong {
+  background-image: radial-gradient(var(--stone) 1.2px, transparent 1.2px);
+}
+
+.screen--paper {
+  background: var(--paper);
+}

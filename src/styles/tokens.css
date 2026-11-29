@@ -1,0 +1,62 @@
+/*
+ * Attract design tokens.
+ * Palette and type taken from the "Attract – Habit Tracker Wireframes" design.
+ */
+:root {
+  /* Ink & neutrals */
+  --ink: #1b1b18;
+  --ink-2: #2a2a26;
+  --ink-3: #2e2e2a;
+  --muted: #6a6a64;
+  --muted-2: #55554f;
+  --faint: #9a9a94;
+  --faint-2: #8a8a84;
+
+  /* Surfaces */
+  --paper: #ecece8; /* app background */
+  --dot: #d4d4ce; /* dotted grid on the background */
+  --surface: #ffffff;
+  --surface-2: #f2f2ee;
+  --surface-3: #f4f4f0;
+  --hairline: #efefea;
+  --border: #e2e2dc;
+  --line: #dadad4;
+  --stone: #cfcfc9;
+  --stone-2: #bdbdb7;
+  --stone-3: #bdbdb5;
+
+  /* Brand accent */
+  --lime: #ddf35b;
+  --lime-deep: #a9c02a;
+  --lime-wash: #f3fad2;
+  --lime-ink: #4a5410;
+
+  /* Placeholder media tones */
+  --olive: #6f7d45;
+  --sand: #e9dfc8;
+  --tan: #c9b08f;
+  --sage: #8fa3a0;
+  --moss: #b7c59a;
+
+  /* Sticker categories (brief sections) */
+  --hook-ink: #8a3200;
+  --hook-bg: #ffe3d1;
+  --must-ink: #1d3fa8;
+  --must-bg: #dce5ff;
+  --highlight-ink: #6b5200;
+  --highlight-bg: #fff1b8;
+
+  /* Elevation */
+  --shadow-card: 0 8px 24px rgba(30, 30, 20, 0.06);
+  --shadow-button: 0 4px 14px rgba(30, 30, 20, 0.08);
+  --shadow-float: 0 10px 30px rgba(30, 30, 20, 0.14);
+
+  /* Type */
+  --font-sans: 'Anuphan', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-script: 'Pinyon Script', cursive;
+
+  /* Device */
+  --screen-width: 390px;
+  --app-width: 480px;
+}

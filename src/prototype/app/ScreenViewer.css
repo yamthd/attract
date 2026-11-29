@@ -1,0 +1,92 @@
+.viewer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(228, 228, 223, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.viewer__home,
+.viewer__step {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: var(--shadow-button);
+}
+
+.viewer__step--off {
+  opacity: 0.35;
+}
+
+.viewer__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.viewer__code {
+  flex: none;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.viewer__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.viewer__steps {
+  display: flex;
+  gap: 8px;
+}
+
+.viewer__stage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 48px;
+}
+
+.viewer__device {
+  flex: none;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 1px rgba(30, 30, 20, 0.06),
+    0 24px 60px rgba(30, 30, 20, 0.16);
+}
+
+@media (max-width: 480px) {
+  .viewer__stage {
+    padding: 0;
+  }
+
+  .viewer__device {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

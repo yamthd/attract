@@ -1,0 +1,74 @@
+:where(.s-HomeEmpty) a {
+  color: var(--ink);
+}
+
+:where(.s-HomeEmpty) a:hover {
+  color: #000;
+}
+
+:where(.s-HomeEmpty) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-HomeEmpty) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HomeEmpty) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 15px var(--font-sans);
+  text-decoration: none;
+  border: 0;
+}
+
+:where(.s-HomeEmpty) .fav {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 12px var(--font-sans);
+  color: #fff;
+}
+
+:where(.s-HomeEmpty) .li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+:where(.s-HomeEmpty) .n {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--lime);
+  font: 600 11px var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-HomeEmpty) .ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

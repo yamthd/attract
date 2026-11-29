@@ -1,0 +1,162 @@
+:where(.s-HiAddPost) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiAddPost) a:hover {
+  color: #000;
+}
+
+:where(.s-HiAddPost) .lime {
+  background: var(--lime);
+}
+
+:where(.s-HiAddPost) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiAddPost) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiAddPost) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiAddPost) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiAddPost) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiAddPost) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-HiAddPost) .bs {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+:where(.s-HiAddPost) .mini {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  font-family: var(--font-sans);
+}
+
+:where(.s-HiAddPost) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiAddPost) .fav {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 10px var(--font-sans);
+  color: #fff;
+  flex: none;
+}
+
+:where(.s-HiAddPost) .sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.s-HiAddPost) .handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  margin: 0 auto 14px;
+}
+
+:where(.s-HiAddPost) .dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 18, 0.38);
+}
+
+:where(.s-HiAddPost) .r {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+}
+
+:where(.s-HiAddPost) .r svg {
+  flex: none;
+}
+
+:where(.s-HiAddPost) .pf {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 0;
+  font: 500 13px var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:where(.s-HiAddPost) .pf.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiAddPost) .sw {
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--ink);
+  position: relative;
+  flex: none;
+}
+
+:where(.s-HiAddPost) .sw::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--lime);
+}

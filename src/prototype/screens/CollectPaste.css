@@ -1,0 +1,54 @@
+:where(.s-CollectPaste) a {
+  color: var(--ink);
+}
+
+:where(.s-CollectPaste) a:hover {
+  color: #000;
+}
+
+:where(.s-CollectPaste) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-CollectPaste) .opt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  text-decoration: none;
+  color: var(--ink);
+  min-height: 64px;
+}
+
+:where(.s-CollectPaste) .ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-CollectPaste) .st {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  border: 0;
+}
+
+:where(.s-CollectPaste) .sk {
+  height: 10px;
+  border-radius: 5px;
+  background: #e6e6e0;
+}

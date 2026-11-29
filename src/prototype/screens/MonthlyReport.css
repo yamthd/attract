@@ -1,0 +1,117 @@
+:where(.s-MonthlyReport) a {
+  color: var(--ink);
+}
+
+:where(.s-MonthlyReport) a:hover {
+  color: #000;
+}
+
+:where(.s-MonthlyReport) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-MonthlyReport) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-MonthlyReport) .kpi {
+  padding: 10px 0;
+}
+
+:where(.s-MonthlyReport) .kv {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+:where(.s-MonthlyReport) .up {
+  font: 600 11px var(--font-mono);
+  color: #4f7a12;
+}
+
+:where(.s-MonthlyReport) .dn {
+  font: 600 11px var(--font-mono);
+  color: #b4471a;
+}
+
+:where(.s-MonthlyReport) .goal {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+  min-height: 56px;
+}
+
+:where(.s-MonthlyReport) .ok {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-MonthlyReport) .dim {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 30px 40px;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+:where(.s-MonthlyReport) .bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper);
+  position: relative;
+}
+
+:where(.s-MonthlyReport) .bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+:where(.s-MonthlyReport) .bar b {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: var(--faint);
+}
+
+:where(.s-MonthlyReport) .pc {
+  flex: 1;
+  background: var(--surface-3);
+  border-radius: 18px;
+  padding: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+:where(.s-MonthlyReport) .go {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12px var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+:where(.s-MonthlyReport) .go:hover {
+  color: #fff;
+}

@@ -1,0 +1,184 @@
+:where(.s-HiCalMonth) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiCalMonth) a:hover {
+  color: #000;
+}
+
+:where(.s-HiCalMonth) .h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+:where(.s-HiCalMonth) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiCalMonth) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiCalMonth) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiCalMonth) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiCalMonth) .fab {
+  position: absolute;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  background: var(--lime);
+  box-shadow: 0 8px 22px rgba(120, 140, 20, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:where(.s-HiCalMonth) .pp {
+  flex: 1;
+  min-width: 0;
+  height: 96px;
+  border-radius: 20px;
+  background: #fff;
+  padding: 10px 12px;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 14px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-HiCalMonth) .pp.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiCalMonth) .pp.on:hover {
+  color: #fff;
+}
+
+:where(.s-HiCalMonth) .pl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:where(.s-HiCalMonth) .pn {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+:where(.s-HiCalMonth) .on .pn {
+  color: var(--lime);
+}
+
+:where(.s-HiCalMonth) .ps {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.s-HiCalMonth) .on .ps {
+  color: var(--stone-3);
+}
+
+:where(.s-HiCalMonth) .ar {
+  width: 12px;
+  text-align: center;
+  color: var(--faint);
+  font-size: 16px;
+  flex: none;
+}
+
+:where(.s-HiCalMonth) .seg {
+  display: flex;
+  background: #fff;
+  border-radius: 22px;
+  padding: 4px;
+  box-shadow: 0 4px 14px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-HiCalMonth) .seg a,
+:where(.s-HiCalMonth) .seg span {
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:where(.s-HiCalMonth) .mg {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+:where(.s-HiCalMonth) .dh {
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+  text-align: center;
+  padding-bottom: 4px;
+}
+
+:where(.s-HiCalMonth) .dc {
+  height: 58px;
+  border-radius: 12px;
+  padding: 5px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font: 600 13px var(--font-sans);
+}
+
+:where(.s-HiCalMonth) .dc.o {
+  color: var(--stone-2);
+}
+
+:where(.s-HiCalMonth) .dc.b {
+  background: var(--lime-wash);
+}
+
+:where(.s-HiCalMonth) .ch {
+  width: 28px;
+  height: 12px;
+  border-radius: 4px;
+  font: 600 8px/12px var(--font-mono);
+  text-align: center;
+}
+
+:where(.s-HiCalMonth) .plan {
+  border: 1.5px dashed var(--muted);
+  color: var(--muted-2);
+}
+
+:where(.s-HiCalMonth) .po {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+:where(.s-HiCalMonth) .sh {
+  background: var(--stone);
+  color: var(--ink-3);
+}

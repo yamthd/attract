@@ -1,0 +1,98 @@
+:where(.s-IdeaSave) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-IdeaSave) a:hover {
+  color: #000;
+}
+
+:where(.s-IdeaSave) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-IdeaSave) .sec {
+  border-radius: 22px;
+  background: var(--surface-3);
+  padding: 12px;
+}
+
+:where(.s-IdeaSave) .sh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+:where(.s-IdeaSave) .si {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-IdeaSave) .st {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+:where(.s-IdeaSave) .ss {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+:where(.s-IdeaSave) .b {
+  height: 44px;
+  border-radius: 22px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 13px var(--font-sans);
+}
+
+:where(.s-IdeaSave) .dev {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  height: 96px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: #fff;
+  border: 0;
+  font-family: var(--font-sans);
+  text-align: left;
+  color: var(--ink);
+}
+
+:where(.s-IdeaSave) .dev b {
+  font-size: 13px;
+}
+
+:where(.s-IdeaSave) .dev i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+:where(.s-IdeaSave) .tg {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  font: 600 10px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+}

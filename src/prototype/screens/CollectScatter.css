@@ -1,0 +1,184 @@
+:where(.s-CollectScatter) a {
+  color: var(--ink);
+}
+
+:where(.s-CollectScatter) a:hover {
+  color: #000;
+}
+
+:where(.s-CollectScatter) .c {
+  position: absolute;
+  background: #fff;
+  border-radius: 14px;
+  padding: 4px;
+  box-shadow:
+    0 10px 22px rgba(30, 30, 20, 0.12),
+    0 1px 2px rgba(30, 30, 20, 0.08);
+  text-decoration: none;
+}
+
+:where(.s-CollectScatter) .m {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 100%;
+}
+
+:where(.s-CollectScatter) .s {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px 0 3px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.94);
+  font: 500 9px var(--font-mono);
+  color: var(--ink-2);
+}
+
+:where(.s-CollectScatter) .f {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 8px var(--font-sans);
+  color: #fff;
+}
+
+:where(.s-CollectScatter) .pl {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:where(.s-CollectScatter) .os {
+  position: absolute;
+  z-index: 3;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  font: 600 8px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-CollectScatter) .hook {
+  background: var(--hook-bg);
+  color: var(--hook-ink);
+}
+
+:where(.s-CollectScatter) .must {
+  background: var(--must-bg);
+  color: var(--must-ink);
+}
+
+:where(.s-CollectScatter) .hl {
+  background: var(--highlight-bg);
+  color: var(--highlight-ink);
+}
+
+:where(.s-CollectScatter) .txt {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+:where(.s-CollectScatter) .fp {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 94px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  padding: 10px 0 10px 12px;
+  box-shadow: 0 10px 30px rgba(30, 30, 20, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:where(.s-CollectScatter) .fr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+:where(.s-CollectScatter) .fl {
+  flex: none;
+  width: 52px;
+  font: 500 9px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+:where(.s-CollectScatter) .tc {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 0;
+  font: 500 12px var(--font-sans);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex: none;
+}
+
+:where(.s-CollectScatter) .tc.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-CollectScatter) .sc {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  font: 600 10px var(--font-mono);
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex: none;
+}
+
+:where(.s-CollectScatter) .sc b {
+  font: 700 11px var(--font-sans);
+}
+
+:where(.s-CollectScatter) .sc.on {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+:where(.s-CollectScatter) .pill {
+  height: 60px;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(30, 30, 20, 0.12);
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}

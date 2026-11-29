@@ -1,0 +1,7 @@
+:where(.s-OnbB04) a {
+  color: var(--ink);
+}
+
+:where(.s-OnbB04) a:hover {
+  color: #000;
+}

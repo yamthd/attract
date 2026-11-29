@@ -1,0 +1,42 @@
+:where(.s-OnbB13) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-OnbB13) a:hover {
+  color: #000;
+}
+
+:where(.s-OnbB13) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-OnbB13) .row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+:where(.s-OnbB13) .row:first-child {
+  border-top: 0;
+}
+
+:where(.s-OnbB13) .ri {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:where(.s-OnbB13) .rl {
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}

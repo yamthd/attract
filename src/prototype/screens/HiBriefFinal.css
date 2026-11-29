@@ -1,0 +1,236 @@
+:where(.s-HiBriefFinal) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiBriefFinal) a:hover {
+  color: #000;
+}
+
+:where(.s-HiBriefFinal) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiBriefFinal) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiBriefFinal) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiBriefFinal) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiBriefFinal) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiBriefFinal) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiBriefFinal) .lime {
+  background: var(--lime);
+}
+
+:where(.s-HiBriefFinal) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiBriefFinal) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiBriefFinal) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiBriefFinal) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiBriefFinal) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiBriefFinal) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-HiBriefFinal) .bs {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+:where(.s-HiBriefFinal) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiBriefFinal) .ck {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+:where(.s-HiBriefFinal) .clip {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  margin-left: -23px;
+  width: 46px;
+  height: 20px;
+  z-index: 2;
+}
+
+:where(.s-HiBriefFinal) .clip::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -9px;
+  height: 13px;
+  border: 2.5px solid #a3a6a6;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+:where(.s-HiBriefFinal) .clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(#e3e5e5, #a7aaaa);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+:where(.s-HiBriefFinal) .pc {
+  position: relative;
+  background: #fff;
+  padding: 8px 8px 12px;
+  box-shadow: 0 8px 18px rgba(30, 30, 20, 0.1);
+  display: block;
+  color: var(--ink);
+}
+
+:where(.s-HiBriefFinal) .ph {
+  position: relative;
+  height: 118px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+:where(.s-HiBriefFinal) .ph .cap {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font: 500 9px var(--font-mono);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+:where(.s-HiBriefFinal) .ht2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: -0.01em;
+}
+
+:where(.s-HiBriefFinal) .ds {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #45453f;
+  margin-top: 3px;
+}
+
+:where(.s-HiBriefFinal) .who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+:where(.s-HiBriefFinal) .av {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+}
+
+:where(.s-HiBriefFinal) .ht3 {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font: 500 10px var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(.s-HiBriefFinal) .fmt {
+  flex: 1;
+  height: 64px;
+  border-radius: 16px;
+  background: #fff;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 600 12px var(--font-sans);
+  box-shadow: 0 4px 14px rgba(30, 30, 20, 0.05);
+}
+
+:where(.s-HiBriefFinal) .fmt.on {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+:where(.s-HiBriefFinal) .fmt i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}

@@ -1,0 +1,91 @@
+:where(.s-Onb1C04) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-Onb1C04) a:hover {
+  color: #000;
+}
+
+:where(.s-Onb1C04) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-Onb1C04) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-Onb1C04) .mut {
+  color: var(--muted-2);
+}
+
+:where(.s-Onb1C04) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+  width: 100%;
+}
+
+:where(.s-Onb1C04) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-Onb1C04) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-Onb1C04) .otp {
+  display: flex;
+  gap: 8px;
+}
+
+:where(.s-Onb1C04) .otp span {
+  flex: 1;
+  height: 58px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 24px var(--font-mono);
+}
+
+:where(.s-Onb1C04) .otp span.cur {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(27, 27, 24, 0.08);
+}
+
+:where(.s-Onb1C04) .h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-Onb1C04) .sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted-2);
+  line-height: 1.5;
+}
+
+:where(.s-Onb1C04) .foot {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

@@ -1,0 +1,69 @@
+:where(.s-CollectSource) a {
+  color: var(--ink);
+}
+
+:where(.s-CollectSource) a:hover {
+  color: #000;
+}
+
+:where(.s-CollectSource) .fav {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 10px var(--font-sans);
+  color: #fff;
+  flex: none;
+}
+
+:where(.s-CollectSource) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-CollectSource) .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 4px 0 0;
+  border-top: 1px solid var(--hairline);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+:where(.s-CollectSource) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+:where(.s-CollectSource) .ts {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  background: var(--surface-2);
+  font: 600 11px var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+:where(.s-CollectSource) .bd {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

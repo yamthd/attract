@@ -1,0 +1,206 @@
+:where(.s-IdeaHome) a {
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) a:hover {
+  color: #000;
+}
+
+:where(.s-IdeaHome) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-IdeaHome) .fan {
+  position: relative;
+  width: 70px;
+  height: 60px;
+  flex: none;
+}
+
+:where(.s-IdeaHome) .fan span {
+  position: absolute;
+  width: 40px;
+  height: 52px;
+  border-radius: 8px;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 10px rgba(30, 30, 20, 0.12);
+}
+
+:where(.s-IdeaHome) .tag {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(.s-IdeaHome) .head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .head:hover {
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+:where(.s-IdeaHome) .go {
+  height: 64px;
+  border-radius: 18px;
+  padding: 8px 12px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .go:hover {
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .go.dk {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-IdeaHome) .go.dk:hover {
+  color: #fff;
+}
+
+:where(.s-IdeaHome) .gl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:where(.s-IdeaHome) .gl i {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 16px;
+  color: var(--faint-2);
+}
+
+:where(.s-IdeaHome) .go.dk .gl i {
+  color: var(--faint);
+}
+
+:where(.s-IdeaHome) .gn {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+:where(.s-IdeaHome) .gn b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+:where(.s-IdeaHome) .go.dk .gn b {
+  color: var(--lime);
+}
+
+:where(.s-IdeaHome) .gn span {
+  font-size: 10px;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.s-IdeaHome) .go.dk .gn span {
+  color: var(--stone-3);
+}
+
+:where(.s-IdeaHome) .d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0 7px;
+  border-radius: 16px;
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-IdeaHome) .d b {
+  font: 700 16px var(--font-sans);
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .dl {
+  height: 17px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 9px;
+  font: 600 9px var(--font-sans);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-IdeaHome) .dl.no {
+  visibility: hidden;
+}
+
+:where(.s-IdeaHome) .tc {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  border-radius: 16px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+:where(.s-IdeaHome) .tc:hover {
+  color: var(--ink);
+}
+
+:where(.s-IdeaHome) .tr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px var(--font-mono);
+}
+
+:where(.s-IdeaHome) .tt {
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  font: 600 10px var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(.s-IdeaHome) .tn {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

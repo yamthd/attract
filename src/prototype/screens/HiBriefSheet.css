@@ -1,0 +1,127 @@
+:where(.s-HiBriefSheet) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiBriefSheet) a:hover {
+  color: #000;
+}
+
+:where(.s-HiBriefSheet) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiBriefSheet) .clip {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  margin-left: -23px;
+  width: 46px;
+  height: 20px;
+  z-index: 2;
+}
+
+:where(.s-HiBriefSheet) .clip::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -9px;
+  height: 13px;
+  border: 2.5px solid #a3a6a6;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+:where(.s-HiBriefSheet) .clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(#e3e5e5, #a7aaaa);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+:where(.s-HiBriefSheet) .paper {
+  position: relative;
+  width: 1280px;
+  height: 880px;
+  background: #fbfbf8;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+:where(.s-HiBriefSheet) .col {
+  position: relative;
+  width: 262px;
+}
+
+:where(.s-HiBriefSheet) .pr {
+  position: relative;
+  background: #fff;
+  padding: 10px;
+  box-shadow: 0 10px 24px rgba(30, 30, 20, 0.1);
+}
+
+:where(.s-HiBriefSheet) .pr .im {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+}
+
+:where(.s-HiBriefSheet) .im .cap {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  font: 500 10px var(--font-mono);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+:where(.s-HiBriefSheet) .tag {
+  font-size: 21px;
+  font-weight: 500;
+  margin-top: 18px;
+  letter-spacing: -0.01em;
+}
+
+:where(.s-HiBriefSheet) .txt2 {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #3a3a35;
+  margin-top: 8px;
+}
+
+:where(.s-HiBriefSheet) .fr {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiBriefSheet) .fr .im2 {
+  height: 120px;
+  border-radius: 2px;
+  position: relative;
+}
+
+:where(.s-HiBriefSheet) .fr .no2 {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  font: 600 10px var(--font-mono);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+:where(.s-HiBriefSheet) .fr b {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+:where(.s-HiBriefSheet) .fr span {
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}

@@ -1,0 +1,90 @@
+:where(.s-StudioCalendar) a {
+  color: var(--ink);
+}
+
+:where(.s-StudioCalendar) a:hover {
+  color: #000;
+}
+
+:where(.s-StudioCalendar) .seg {
+  display: flex;
+  background: #fff;
+  border-radius: 22px;
+  padding: 4px;
+  box-shadow: 0 4px 14px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-StudioCalendar) .seg a,
+:where(.s-StudioCalendar) .seg span {
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+:where(.s-StudioCalendar) .d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border-radius: 16px;
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-StudioCalendar) .d b {
+  font: 700 16px var(--font-sans);
+  color: var(--ink);
+}
+
+:where(.s-StudioCalendar) .dot {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+
+:where(.s-StudioCalendar) .dot i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+:where(.s-StudioCalendar) .ev {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(30, 30, 20, 0.05);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+:where(.s-StudioCalendar) .tm {
+  width: 46px;
+  flex: none;
+  font: 600 12px var(--font-mono);
+}
+
+:where(.s-StudioCalendar) .ty {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(.s-StudioCalendar) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

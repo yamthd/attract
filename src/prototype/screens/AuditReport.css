@@ -1,0 +1,83 @@
+:where(.s-AuditReport) a {
+  color: var(--ink);
+}
+
+:where(.s-AuditReport) a:hover {
+  color: #000;
+}
+
+:where(.s-AuditReport) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-AuditReport) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-AuditReport) .dim {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 30px;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+:where(.s-AuditReport) .bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper);
+  position: relative;
+}
+
+:where(.s-AuditReport) .bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+:where(.s-AuditReport) .todo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+:where(.s-AuditReport) .go {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12px var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  margin-top: 8px;
+}
+
+:where(.s-AuditReport) .go:hover {
+  color: #fff;
+}
+
+:where(.s-AuditReport) .n {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--lime);
+  font: 600 12px var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}

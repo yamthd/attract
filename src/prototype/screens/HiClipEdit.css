@@ -1,0 +1,134 @@
+:where(.s-HiClipEdit) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiClipEdit) a:hover {
+  color: #000;
+}
+
+:where(.s-HiClipEdit) .hd {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.s-HiClipEdit) .ht {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.s-HiClipEdit) .ht b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:where(.s-HiClipEdit) .ht span {
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiClipEdit) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiClipEdit) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiClipEdit) .bl {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:where(.s-HiClipEdit) .mini {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  font-family: var(--font-sans);
+}
+
+:where(.s-HiClipEdit) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiClipEdit) .hook {
+  background: var(--hook-bg);
+  color: var(--hook-ink);
+}
+
+:where(.s-HiClipEdit) .must {
+  background: var(--must-bg);
+  color: var(--must-ink);
+}
+
+:where(.s-HiClipEdit) .hl {
+  background: var(--highlight-bg);
+  color: var(--highlight-ink);
+}
+
+:where(.s-HiClipEdit) .txt {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+:where(.s-HiClipEdit) .sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.s-HiClipEdit) .trk {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiClipEdit) .tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font: 500 11px var(--font-sans);
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  min-height: 56px;
+  justify-content: center;
+}
+
+:where(.s-HiClipEdit) .big {
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  border: 0;
+}

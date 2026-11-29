@@ -1,0 +1,71 @@
+import { useStore } from '../../store/store';
+import { Button } from '../../ui/Button';
+import { Field, TextArea } from '../../ui/Field';
+import { Sheet } from '../../ui/Sheet';
+import { StickerPicker } from '../../ui/Sticker';
+import { DestinationSelect } from './Destination';
+import { fromDestination, toDestination } from './destinationValue';
+import { SourceChip } from '../board/SourceChip';
+
+const typeLabel = { link: 'จากลิงก์', image: 'รูป', note: 'จดเอง' };
+
+/** Edit one idea: its words, sticker and where it's kept. Changes save as you go. */
+export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose: () => void }) {
+  const idea = useStore((s) => s.ideas.find((i) => i.id === ideaId));
+  const boards = useStore((s) => s.boards);
+  const updateIdea = useStore((s) => s.updateIdea);
+  const deleteIdea = useStore((s) => s.deleteIdea);
+
+  if (!idea) return null;
+
+  const remove = () => {
+    if (window.confirm('ลบไอเดียนี้?')) {
+      deleteIdea(idea.id);
+      onClose();
+    }
+  };
+
+  return (
+    <Sheet
+      open
+      onClose={onClose}
+      eyebrow={typeLabel[idea.type]}
+      title="ไอเดีย"
+      footer={
+        <>
+          <Button variant="danger" icon="trash" onClick={remove}>
+            ลบ
+          </Button>
+          <Button onClick={onClose}>เสร็จ</Button>
+        </>
+      }
+    >
+      {idea.image && <img className="idea-sheet__image" src={idea.image} alt="" />}
+      {idea.url && (
+        <div className="idea-sheet__link">
+          <SourceChip url={idea.url} />
+          <a className="btn btn--white btn--sm" href={idea.url} target="_blank" rel="noreferrer">
+            เปิดต้นทาง
+          </a>
+        </div>
+      )}
+      <Field label={idea.type === 'note' ? 'โน้ต' : 'โน้ตประกอบ'}>
+        <TextArea
+          value={idea.text}
+          placeholder="เช่น มุมนี้ใช้เปิดคลิป"
+          onChange={(e) => updateIdea(idea.id, { text: e.target.value })}
+        />
+      </Field>
+      <div className="field">
+        <span className="field__label">สติกเกอร์</span>
+        <StickerPicker value={idea.sticker} onChange={(sticker) => updateIdea(idea.id, { sticker })} />
+      </div>
+      <Field label="เก็บไว้ที่">
+        <DestinationSelect
+          value={toDestination(idea.projectId, idea.boardId)}
+          onChange={(v) => updateIdea(idea.id, fromDestination(v, boards))}
+        />
+      </Field>
+    </Sheet>
+  );
+}

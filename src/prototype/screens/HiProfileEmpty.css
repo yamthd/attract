@@ -1,0 +1,130 @@
+:where(.s-HiProfileEmpty) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiProfileEmpty) a:hover {
+  color: #000;
+}
+
+:where(.s-HiProfileEmpty) .wrap {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.s-HiProfileEmpty) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiProfileEmpty) .lime {
+  background: var(--lime);
+}
+
+:where(.s-HiProfileEmpty) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiProfileEmpty) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiProfileEmpty) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiProfileEmpty) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiProfileEmpty) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiProfileEmpty) .bset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+:where(.s-HiProfileEmpty) .bt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 2px 10px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  text-align: center;
+  min-width: 0;
+}
+
+:where(.s-HiProfileEmpty) .bt b {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+:where(.s-HiProfileEmpty) .rt {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font: 600 8px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  font-style: normal;
+}
+
+:where(.s-HiProfileEmpty) .stt {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border-radius: 20px;
+  padding: 12px 8px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(30, 30, 20, 0.05);
+}
+
+:where(.s-HiProfileEmpty) .stt b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+:where(.s-HiProfileEmpty) .stt span {
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-HiProfileEmpty) .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  padding: 0 16px;
+}
+
+:where(.s-HiProfileEmpty) .row:first-child {
+  border-top: 0;
+}

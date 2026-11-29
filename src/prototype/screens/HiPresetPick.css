@@ -1,0 +1,178 @@
+:where(.s-HiPresetPick) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+:where(.s-HiPresetPick) a:hover {
+  color: #000;
+}
+
+:where(.s-HiPresetPick) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+  display: block;
+}
+
+:where(.s-HiPresetPick) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-HiPresetPick) .mono {
+  font-family: var(--font-mono);
+}
+
+:where(.s-HiPresetPick) .mut {
+  color: var(--muted);
+}
+
+:where(.s-HiPresetPick) .sm {
+  font-size: 12px;
+}
+
+:where(.s-HiPresetPick) .btn {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 20px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 15px var(--font-sans);
+}
+
+:where(.s-HiPresetPick) .bd {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiPresetPick) .bd:hover {
+  color: #fff;
+}
+
+:where(.s-HiPresetPick) .tg {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:where(.s-HiPresetPick) .hook {
+  background: var(--hook-bg);
+  color: var(--hook-ink);
+}
+
+:where(.s-HiPresetPick) .must {
+  background: var(--must-bg);
+  color: var(--must-ink);
+}
+
+:where(.s-HiPresetPick) .hl {
+  background: var(--highlight-bg);
+  color: var(--highlight-ink);
+}
+
+:where(.s-HiPresetPick) .txt {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+:where(.s-HiPresetPick) .kit {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.s-HiPresetPick) .sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.s-HiPresetPick) .handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  margin: 0 auto 14px;
+}
+
+:where(.s-HiPresetPick) .dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 18, 0.38);
+}
+
+:where(.s-HiPresetPick) .ck {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+:where(.s-HiPresetPick) .ps {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.s-HiPresetPick) .on .ps {
+  color: var(--stone-3);
+}
+
+:where(.s-HiPresetPick) .pull {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+:where(.s-HiPresetPick) .ps {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surface-3);
+}
+
+:where(.s-HiPresetPick) .ps.on {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+:where(.s-HiPresetPick) .ps input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+
+:where(.s-HiPresetPick) .sb {
+  flex: 1;
+  height: 58px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 9px var(--font-mono);
+}
