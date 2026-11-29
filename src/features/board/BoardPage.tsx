@@ -196,6 +196,12 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
       : []),
   ];
 
+  const exitStickerMode = () => {
+    setStickerMode(false);
+    setArmed(null);
+    setDrawerCollapsed(false);
+  };
+
   const otherBoards = boards.filter((b) => b.id !== boardId);
 
   return (
@@ -203,7 +209,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
       <IdeaCanvas
         ideas={ideas}
         initial={initial}
-        bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 300) : 190}
+        bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 190}
         dropTargetId={dropTarget}
         onTap={onCardTap}
         empty={
@@ -237,10 +243,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           <button
             type="button"
             className="btn btn--dark board-head__done"
-            onClick={() => {
-              setStickerMode(false);
-              setArmed(null);
-            }}
+            onClick={exitStickerMode}
           >
             เสร็จ
           </button>
@@ -257,8 +260,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           onDragStart={startStickerDrag}
           collapsed={drawerCollapsed}
           onCollapsedChange={setDrawerCollapsed}
-          onBrief={canBrief ? openBrief : undefined}
-          briefLabel={brief ? 'เปิดบรีฟ' : board ? 'ทำบรีฟจาก EP นี้' : 'ทำบรีฟ'}
+          onClose={exitStickerMode}
         />
       ) : (
         <div className="board-bottom">

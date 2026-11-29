@@ -553,6 +553,21 @@
     touch-action: none;
   }
 
+  .drawer__close {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 16px;
+    background: #f6f6f3;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .drawer__body {
     display: flex;
     flex-direction: column;
@@ -569,6 +584,7 @@
 
   .drawer__head {
     display: flex;
+    padding-right: 40px;
     justify-content: space-between;
     align-items: baseline;
   }

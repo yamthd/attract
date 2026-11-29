@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react';
 import { STICKERS, type Sticker } from '../../store/types';
-import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/Icon';
 
 const pieces: Record<Sticker, { text: string; left: number; top: number; r: number }> = {
   hook: { text: 'HOOK', left: 12, top: 14, r: -6 },
@@ -14,9 +14,8 @@ interface StickerDrawerProps {
   armed: Sticker | null;
   onArm: (sticker: Sticker | null) => void;
   onDragStart: (sticker: Sticker, e: PointerEvent<HTMLButtonElement>) => void;
-  /** "Make a brief from this EP", when the board can have one. */
-  onBrief?: () => void;
-  briefLabel?: string;
+  /** Closes the drawer and leaves sticker mode. */
+  onClose: () => void;
   /** Folded down to just the handle + title, leaving the board free. */
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
@@ -28,8 +27,7 @@ export function StickerDrawer({
   armed,
   onArm,
   onDragStart,
-  onBrief,
-  briefLabel,
+  onClose,
   collapsed,
   onCollapsedChange: setCollapsed,
 }: StickerDrawerProps) {
@@ -79,6 +77,9 @@ export function StickerDrawer({
           <span className="muted">{collapsed ? 'แตะเพื่อเปิด' : armed ? 'แตะการ์ดที่จะแปะ' : 'ลากออกไปแปะ'}</span>
         </span>
       </button>
+      <button type="button" className="drawer__close" aria-label="ปิดลิ้นชักสติกเกอร์" onClick={onClose}>
+        <Icon name="close" size={14} strokeWidth={2.4} />
+      </button>
       <div className="drawer__body" inert={collapsed}>
         <div className="drawer__tray">
           {STICKERS.map((s) => (
@@ -113,11 +114,6 @@ export function StickerDrawer({
             <b className="drawer__c--highlight">HIGH {counts.highlight}</b>
           </span>
         </div>
-        {onBrief && (
-          <Button variant="lime" block onClick={onBrief}>
-            {briefLabel ?? 'ทำบรีฟจาก EP นี้'}
-          </Button>
-        )}
       </div>
     </section>
   );
