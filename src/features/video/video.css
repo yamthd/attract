@@ -127,6 +127,35 @@
   cursor: pointer;
 }
 
+.vstrip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.vstrip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: vstrip-in 0.2s ease-out;
+}
+
+@keyframes vstrip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vstrip img {
+    animation: none;
+  }
+}
+
 .vtrack:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
@@ -138,7 +167,7 @@
   bottom: 0;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: rgba(221, 243, 91, 0.75);
+  background: rgba(221, 243, 91, 0.35);
   touch-action: none;
 }
 
@@ -188,6 +217,7 @@
   width: 2px;
   margin-left: -1px;
   background: var(--ink);
+  box-shadow: 0 0 0 1px #fff;
   pointer-events: none;
 }
 
@@ -457,6 +487,35 @@
 .veditor .vrange--broll {
   background: var(--broll-bg);
   border-color: var(--broll-ink);
+}
+
+/* A range is see-through so the frames under it still show. */
+.veditor .vrange--hook {
+  background: color-mix(in srgb, var(--hook-bg) 55%, transparent);
+}
+
+.veditor .vrange--must {
+  background: color-mix(in srgb, var(--must-bg) 55%, transparent);
+}
+
+.veditor .vrange--highlight {
+  background: color-mix(in srgb, var(--highlight-bg) 55%, transparent);
+}
+
+.veditor .vrange--cta {
+  background: color-mix(in srgb, var(--cta-bg) 55%, transparent);
+}
+
+.veditor .vrange--angle {
+  background: color-mix(in srgb, var(--angle-bg) 55%, transparent);
+}
+
+.veditor .vrange--music {
+  background: color-mix(in srgb, var(--music-bg) 55%, transparent);
+}
+
+.veditor .vrange--broll {
+  background: color-mix(in srgb, var(--broll-bg) 55%, transparent);
 }
 
 .clip-player {

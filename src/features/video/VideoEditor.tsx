@@ -55,17 +55,54 @@ function grab(video: HTMLVideoElement, maxSide = 480): string {
 }
 
 /** Moves the video to `t` and grabs that frame. */
-function grabAt(video: HTMLVideoElement, t: number): Promise<string> {
+function grabAt(video: HTMLVideoElement, t: number, maxSide?: number): Promise<string> {
   return new Promise((resolve) => {
     const done = () => {
       window.clearTimeout(timer);
       video.removeEventListener('seeked', done);
-      resolve(grab(video));
+      resolve(grab(video, maxSide));
     };
     const timer = window.setTimeout(done, 3000);
     video.addEventListener('seeked', done);
     video.currentTime = t;
   });
+}
+
+const STRIP = 10;
+
+/**
+ * Frames along the video for the timeline, grabbed on a second, hidden player so the preview
+ * isn't disturbed. They fill in one by one; the track shows plain moss until then.
+ */
+function useFilmstrip(src: string, duration: number): string[] {
+  const [strip, setStrip] = useState<string[]>([]);
+  useEffect(() => {
+    if (!duration) return;
+    let stopped = false;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.preload = 'auto';
+    video.playsInline = true;
+    video.src = src;
+    const run = async () => {
+      await new Promise<void>((resolve) => {
+        if (video.readyState >= 1) resolve();
+        else video.addEventListener('loadedmetadata', () => resolve(), { once: true });
+      });
+      for (let i = 0; i < STRIP && !stopped; i++) {
+        const image = await grabAt(video, ((i + 0.5) / STRIP) * duration, 160);
+        if (stopped) return;
+        setStrip((all) => [...all.slice(0, i), image]);
+      }
+    };
+    void run();
+    return () => {
+      stopped = true;
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [src, duration]);
+  return strip;
 }
 
 function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file: File }) {
@@ -90,6 +127,20 @@ function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
   useEffect(() => () => URL.revokeObjectURL(src), [src]);
+  const strip = useFilmstrip(src, duration);
+
+  // While playing, move the playhead every frame, not just on the few timeupdate events a second.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!playing || !video) return;
+    let raf = 0;
+    const tick = () => {
+      setT(video.currentTime);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
 
   const long = duration > LONG_VIDEO;
   const marked = ranges.length + frames.length + pins.length > 0;
@@ -290,6 +341,11 @@ function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file
             onKeyDown={onTrackKey}
             onPointerDown={(e) => drag(e, seek)}
           >
+            <span className="vstrip" aria-hidden="true">
+              {strip.map((image, i) => (
+                <img key={i} src={image} alt="" draggable={false} />
+              ))}
+            </span>
             {ranges.map((r, n) => (
               <span
                 key={r.id}
