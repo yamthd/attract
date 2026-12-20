@@ -26,8 +26,8 @@ export function ProfilePage() {
   const toast = useToast();
 
   const exportData = () => {
-    const { profile, projects, boards, ideas, presets, briefs } = useStore.getState();
-    const data: Data = { profile, projects, boards, ideas, presets, briefs };
+    const { profile, projects, boards, ideas, groups, presets, briefs } = useStore.getState();
+    const data: Data = { profile, projects, boards, ideas, groups, presets, briefs };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

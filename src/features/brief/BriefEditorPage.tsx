@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { newId } from '../../lib/id';
 import { ideaLabel } from '../../store/brief';
+import { primarySticker, stickersByIdea } from '../../store/groups';
 import { useStore } from '../../store/store';
 import type { Brief, ShotTag } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
@@ -24,6 +25,7 @@ export function BriefEditorPage() {
   const board = useStore((s) => s.boards.find((b) => b.id === brief?.boardId));
   const preset = useStore((s) => s.presets.find((p) => p.id === brief?.presetId));
   const allIdeas = useStore((s) => s.ideas);
+  const allGroups = useStore((s) => s.groups);
   const updateBrief = useStore((s) => s.updateBrief);
   const deleteBrief = useStore((s) => s.deleteBrief);
   const [menu, setMenu] = useState(false);
@@ -39,12 +41,14 @@ export function BriefEditorPage() {
         : [],
     [allIdeas, brief],
   );
+  // A card in a group has every sticker of its group (H6).
+  const stickers = useMemo(() => stickersByIdea(scopeIdeas, allGroups), [scopeIdeas, allGroups]);
 
   if (!brief || !project) return <Navigate to="/studio" replace />;
 
   const update = (patch: Partial<Brief>) => updateBrief(brief.id, patch);
   const backTo = board ? `/studio/${project.id}/board/${board.id}` : `/studio/${project.id}?tab=briefs`;
-  const hookIdeas = scopeIdeas.filter((i) => i.sticker === 'hook');
+  const hookIdeas = scopeIdeas.filter((i) => stickers.get(i.id)?.includes('hook'));
   const hookOptions = hookIdeas.map((i) => ideaLabel(i, 140));
   const usedIdeas = new Set(brief.shots.map((s) => s.ideaId));
   const unusedIdeas = scopeIdeas.filter((i) => !usedIdeas.has(i.id));
@@ -275,7 +279,7 @@ export function BriefEditorPage() {
                             id: newId(),
                             title: ideaLabel(idea),
                             duration: '',
-                            tag: idea.sticker,
+                            tag: primarySticker(idea, stickers),
                             ideaId: idea.id,
                           },
                         ],
@@ -284,7 +288,7 @@ export function BriefEditorPage() {
                   >
                     {idea.image ? <img src={idea.image} alt="" /> : <span className="pull-list__dot" />}
                     <span>{ideaLabel(idea, 50)}</span>
-                    {idea.sticker && <StickerTag tag={idea.sticker} />}
+                    {primarySticker(idea, stickers) && <StickerTag tag={primarySticker(idea, stickers)!} />}
                     <Icon name="plus" size={16} />
                   </button>
                 </li>

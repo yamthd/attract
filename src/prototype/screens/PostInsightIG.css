@@ -1,0 +1,58 @@
+:where(.s-PostInsightIG) a {
+  color: var(--ink);
+}
+
+:where(.s-PostInsightIG) a:hover {
+  color: #000;
+}
+
+:where(.s-PostInsightIG) .card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(30, 30, 20, 0.06);
+}
+
+:where(.s-PostInsightIG) .lbl {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(.s-PostInsightIG) .m {
+  padding: 10px 0;
+}
+
+:where(.s-PostInsightIG) .mv {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+:where(.s-PostInsightIG) .md {
+  font: 500 10px var(--font-mono);
+  color: var(--muted);
+}
+
+:where(.s-PostInsightIG) .act {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  text-decoration: none;
+  color: var(--ink);
+  min-height: 64px;
+}
+
+:where(.s-PostInsightIG) .ai {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}

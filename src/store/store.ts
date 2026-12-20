@@ -3,7 +3,19 @@ import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { newId } from '../lib/id';
 import { buildBrief, type BriefSource } from './brief';
-import type { Board, Brief, Idea, Preset, ProfileInfo, Project, ProjectKind, Sticker } from './types';
+import { groupStickers, stickersByIdea, tidyGroups } from './groups';
+import type {
+  Board,
+  Brief,
+  CardPos,
+  Group,
+  Idea,
+  Preset,
+  ProfileInfo,
+  Project,
+  ProjectKind,
+  Sticker,
+} from './types';
 
 /**
  * IndexedDB keeps the data on this device and has room for images. Writes are
@@ -43,8 +55,15 @@ export interface Data {
   projects: Project[];
   boards: Board[];
   ideas: Idea[];
+  groups: Group[];
   presets: Preset[];
   briefs: Brief[];
+}
+
+/** What a grouping change touched, to put back with `restoreGroups` (เลิกทำ). */
+export interface GroupSnapshot {
+  ideas: Idea[];
+  groups: Group[];
 }
 
 export type NewIdea = Pick<Idea, 'projectId' | 'boardId' | 'type' | 'text' | 'url' | 'image' | 'sticker'> & {
@@ -67,6 +86,17 @@ interface Actions {
   updateIdea(id: string, patch: Partial<Omit<Idea, 'id' | 'createdAt'>>): void;
   deleteIdea(id: string): void;
 
+  /** Drops `dragId` at `pos` onto `targetId` (H6a): joins its group, or makes one. */
+  groupWith(dragId: string, targetId: string, pos: CardPos): GroupSnapshot;
+  /** Drags a card out of its group to `pos`; its own sticker goes with it. */
+  leaveGroup(id: string, pos: CardPos): void;
+  /** Sticks a sticker on the group frame, or peels it off every member. Returns true if added. */
+  toggleGroupSticker(groupId: string, sticker: Sticker): boolean;
+  setGroupCollapsed(groupId: string, collapsed: boolean): void;
+  moveGroup(groupId: string, dx: number, dy: number): void;
+  ungroup(groupId: string): GroupSnapshot;
+  restoreGroups(snapshot: GroupSnapshot): void;
+
   addPreset(fields: PresetFields): Preset;
   updatePreset(id: string, fields: Partial<PresetFields>): void;
   deletePreset(id: string): void;
@@ -84,6 +114,7 @@ export const emptyData: Data = {
   projects: [],
   boards: [],
   ideas: [],
+  groups: [],
   presets: [],
   briefs: [],
 };
@@ -101,12 +132,17 @@ export const useStore = create<Data & Actions>()(
         return project;
       },
       updateProject: (id, patch) =>
-        setState((s) => ({ projects: s.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
+        setState((s) => ({
+          projects: s.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+        })),
       deleteProject: (id) =>
         setState((s) => ({
           projects: s.projects.filter((p) => p.id !== id),
           boards: s.boards.filter((b) => b.projectId !== id),
-          ideas: s.ideas.filter((i) => i.projectId !== id),
+          ...tidyGroups(
+            s.ideas.filter((i) => i.projectId !== id),
+            s.groups,
+          ),
           briefs: s.briefs.filter((b) => b.projectId !== id),
         })),
 
@@ -120,8 +156,17 @@ export const useStore = create<Data & Actions>()(
       deleteBoard: (id) =>
         setState((s) => ({
           boards: s.boards.filter((b) => b.id !== id),
-          // Ideas stay in the project, just off the board.
-          ideas: s.ideas.map((i) => (i.boardId === id ? { ...i, boardId: null } : i)),
+          // Ideas stay in the project, just off the board (and out of its groups).
+          ...tidyGroups(
+            s.ideas.map((i) => {
+              if (i.boardId !== id) return i;
+              const next: Idea = { ...i, boardId: null };
+              delete next.groupId;
+              delete next.pos;
+              return next;
+            }),
+            s.groups,
+          ),
           briefs: s.briefs.map((b) => (b.boardId === id ? { ...b, boardId: null } : b)),
         })),
 
@@ -132,26 +177,141 @@ export const useStore = create<Data & Actions>()(
         return ideas;
       },
       updateIdea: (id, patch) =>
-        setState((s) => ({
-          ideas: s.ideas.map((i) => {
-            if (i.id !== id) return i;
-            const next = { ...i, ...patch };
-            // A card moved to another board gets placed afresh there.
-            const moved =
-              ('boardId' in patch && patch.boardId !== i.boardId) ||
-              ('projectId' in patch && patch.projectId !== i.projectId);
-            if (moved && !('pos' in patch)) delete next.pos;
-            return next;
-          }),
-        })),
+        setState((s) =>
+          tidyGroups(
+            s.ideas.map((i) => {
+              if (i.id !== id) return i;
+              const next = { ...i, ...patch };
+              // A card moved to another board gets placed afresh there, outside any group.
+              const moved =
+                ('boardId' in patch && patch.boardId !== i.boardId) ||
+                ('projectId' in patch && patch.projectId !== i.projectId);
+              if (moved && !('pos' in patch)) delete next.pos;
+              if (moved) delete next.groupId;
+              return next;
+            }),
+            s.groups,
+          ),
+        ),
       deleteIdea: (id) =>
         setState((s) => ({
-          ideas: s.ideas.filter((i) => i.id !== id),
+          ...tidyGroups(
+            s.ideas.filter((i) => i.id !== id),
+            s.groups,
+          ),
           briefs: s.briefs.map((b) => ({
             ...b,
             shots: b.shots.map((shot) => (shot.ideaId === id ? { ...shot, ideaId: null } : shot)),
           })),
         })),
+
+      groupWith: (dragId, targetId, pos) => {
+        const s = getState();
+        const target = s.ideas.find((i) => i.id === targetId);
+        const drag = s.ideas.find((i) => i.id === dragId);
+        const before: GroupSnapshot = {
+          ideas: s.ideas.filter((i) => i.id === dragId || i.id === targetId),
+          groups: s.groups,
+        };
+        if (!target || !drag || dragId === targetId) return before;
+        let groups = s.groups;
+        let groupId = target.groupId;
+        if (!groupId) {
+          const group: Group = {
+            id: newId(),
+            stickers: [],
+            collapsed: false,
+            createdAt: Date.now(),
+          };
+          groups = [...groups, group];
+          groupId = group.id;
+        }
+        const ideas = s.ideas.map((i) => {
+          if (i.id === dragId) return { ...i, groupId, pos };
+          if (i.id === targetId) return { ...i, groupId };
+          return i;
+        });
+        setState(tidyGroups(ideas, groups));
+        return before;
+      },
+      leaveGroup: (id, pos) =>
+        setState((s) =>
+          tidyGroups(
+            s.ideas.map((i) => {
+              if (i.id !== id) return i;
+              const next = { ...i, pos };
+              delete next.groupId;
+              return next;
+            }),
+            s.groups,
+          ),
+        ),
+      toggleGroupSticker: (groupId, sticker) => {
+        const s = getState();
+        const group = s.groups.find((g) => g.id === groupId);
+        if (!group) return false;
+        const members = s.ideas.filter((i) => i.groupId === groupId);
+        const has = groupStickers(group, members).includes(sticker);
+        setState({
+          groups: s.groups.map((g) =>
+            g.id !== groupId
+              ? g
+              : {
+                  ...g,
+                  stickers: has ? g.stickers.filter((x) => x !== sticker) : [...g.stickers, sticker],
+                },
+          ),
+          // Peeling off at the frame takes it off every member too.
+          ideas: has
+            ? s.ideas.map((i) =>
+                i.groupId === groupId && i.sticker === sticker ? { ...i, sticker: null } : i,
+              )
+            : s.ideas,
+        });
+        return !has;
+      },
+      setGroupCollapsed: (groupId, collapsed) =>
+        setState((s) => ({
+          groups: s.groups.map((g) => (g.id === groupId ? { ...g, collapsed } : g)),
+        })),
+      moveGroup: (groupId, dx, dy) =>
+        setState((s) => ({
+          ideas: s.ideas.map((i) =>
+            i.groupId === groupId && i.pos
+              ? { ...i, pos: { ...i.pos, x: i.pos.x + dx, y: i.pos.y + dy } }
+              : i,
+          ),
+        })),
+      ungroup: (groupId) => {
+        const s = getState();
+        const group = s.groups.find((g) => g.id === groupId);
+        const before: GroupSnapshot = {
+          ideas: s.ideas.filter((i) => i.groupId === groupId),
+          groups: s.groups,
+        };
+        // Stickers on the frame stay with every card that had none of its own.
+        const frame = group?.stickers[0] ?? null;
+        setState(
+          tidyGroups(
+            s.ideas.map((i) => {
+              if (i.groupId !== groupId) return i;
+              const next: Idea = { ...i, sticker: i.sticker ?? frame };
+              delete next.groupId;
+              return next;
+            }),
+            s.groups.filter((g) => g.id !== groupId),
+          ),
+        );
+        return before;
+      },
+      restoreGroups: (snapshot) =>
+        setState((s) => {
+          const back = new Map(snapshot.ideas.map((i) => [i.id, i]));
+          return tidyGroups(
+            s.ideas.map((i) => back.get(i.id) ?? i),
+            snapshot.groups,
+          );
+        }),
 
       addPreset: (fields) => {
         const preset: Preset = { ...fields, id: newId(), createdAt: Date.now() };
@@ -159,7 +319,9 @@ export const useStore = create<Data & Actions>()(
         return preset;
       },
       updatePreset: (id, fields) =>
-        setState((s) => ({ presets: s.presets.map((p) => (p.id === id ? { ...p, ...fields } : p)) })),
+        setState((s) => ({
+          presets: s.presets.map((p) => (p.id === id ? { ...p, ...fields } : p)),
+        })),
       deletePreset: (id) =>
         setState((s) => ({
           presets: s.presets.filter((p) => p.id !== id),
@@ -178,18 +340,22 @@ export const useStore = create<Data & Actions>()(
         })),
       deleteBrief: (id) => setState((s) => ({ briefs: s.briefs.filter((b) => b.id !== id) })),
 
-      replaceAll: (data) => setState({ ...emptyData, ...data }),
+      replaceAll: (data) => {
+        const next = { ...emptyData, ...data };
+        setState({ ...next, ...tidyGroups(next.ideas, next.groups) });
+      },
       clearAll: () => setState(emptyData),
     }),
     {
       name: 'attract-data',
       version: 1,
       storage: idbStorage,
-      partialize: ({ profile, projects, boards, ideas, presets, briefs }) => ({
+      partialize: ({ profile, projects, boards, ideas, groups, presets, briefs }) => ({
         profile,
         projects,
         boards,
         ideas,
+        groups,
         presets,
         briefs,
       }),
@@ -197,9 +363,17 @@ export const useStore = create<Data & Actions>()(
   ),
 );
 
-/** Ideas a sticker count is shown for, by sticker (null = no sticker). */
-export function countStickers(ideas: Idea[]): Record<Sticker | 'none', number> {
+/**
+ * Ideas per sticker. A card in a group counts under every sticker of its group
+ * (H6), so a card can count more than once; `none` = cards with no sticker at all.
+ */
+export function countStickers(ideas: Idea[], groups: Group[] = []): Record<Sticker | 'none', number> {
   const counts = { hook: 0, must: 0, highlight: 0, none: 0 };
-  for (const idea of ideas) counts[idea.sticker ?? 'none'] += 1;
+  const stickers = stickersByIdea(ideas, groups);
+  for (const idea of ideas) {
+    const list = stickers.get(idea.id) ?? [];
+    if (list.length === 0) counts.none += 1;
+    for (const s of list) counts[s] += 1;
+  }
   return counts;
 }
