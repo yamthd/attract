@@ -1,5 +1,5 @@
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findUrl } from '../../lib/url';
 import { countStickers, useStore } from '../../store/store';
 import type { Idea, Sticker } from '../../store/types';
@@ -17,6 +17,7 @@ import { BoardSwitcherSheet } from './BoardSwitcherSheet';
 import { IdeaCanvas } from './IdeaCanvas';
 import { PasteSheet } from './PasteSheet';
 import { StickerDrawer } from './StickerDrawer';
+import { TidyView } from './TidyView';
 import './board.css';
 
 const LOOSE = '_loose';
@@ -70,6 +71,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const [pasteBar, setPasteBar] = useState(() => !readDismissed());
   const [stickerMode, setStickerMode] = useState(false);
   const [drawerCollapsed, setDrawerCollapsed] = useState(false);
+  // H2 · มุมมองรวม: the same cards in a tidy, filterable grid instead of the free scrapbook.
+  const [tidy, setTidy] = useState(false);
   const [armed, setArmed] = useState<Sticker | null>(null);
   const [ghost, setGhost] = useState<{ sticker: Sticker; x: number; y: number } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -204,28 +207,42 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
 
   const otherBoards = boards.filter((b) => b.id !== boardId);
 
+  const emptyState = (
+    <EmptyState
+      icon="idea"
+      title={inbox ? 'จัดครบแล้ว' : 'บอร์ดนี้ยังว่าง'}
+      action={
+        <Button icon="plus" onClick={() => setAddIdea(true)}>
+          เพิ่มไอเดีย
+        </Button>
+      }
+    >
+      เก็บลิงก์คลิปที่ชอบ รูปมุมกล้อง หรือจดสิ่งที่ต้องมี แล้วลากจัดวางบนบอร์ดได้อิสระ
+    </EmptyState>
+  );
+
   return (
     <div className={`board-page ${stickerMode ? 'board-page--stickers' : ''}`}>
-      <IdeaCanvas
-        ideas={ideas}
-        initial={initial}
-        bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 190}
-        dropTargetId={dropTarget}
-        onTap={onCardTap}
-        empty={
-          <EmptyState
-            icon="idea"
-            title={inbox ? 'จัดครบแล้ว' : 'บอร์ดนี้ยังว่าง'}
-            action={
-              <Button icon="plus" onClick={() => setAddIdea(true)}>
-                เพิ่มไอเดีย
-              </Button>
-            }
-          >
-            เก็บลิงก์คลิปที่ชอบ รูปมุมกล้อง หรือจดสิ่งที่ต้องมี แล้วลากจัดวางบนบอร์ดได้อิสระ
-          </EmptyState>
-        }
-      />
+      {tidy ? (
+        <TidyView
+          ideas={ideas}
+          initial={initial}
+          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 230}
+          dropTargetId={dropTarget}
+          onTap={onCardTap}
+          hideFilters={stickerMode}
+          empty={emptyState}
+        />
+      ) : (
+        <IdeaCanvas
+          ideas={ideas}
+          initial={initial}
+          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 190}
+          dropTargetId={dropTarget}
+          onTap={onCardTap}
+          empty={emptyState}
+        />
+      )}
 
       <header className="board-head">
         <IconButton icon="back" label="กลับ" to={back} />
@@ -264,7 +281,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         />
       ) : (
         <div className="board-bottom">
-          {pasteBar && (
+          {pasteBar && !tidy && (
             <div className="paste-bar">
               <span className="paste-bar__icon">
                 <Icon name="link" size={18} strokeWidth={2} />
@@ -311,18 +328,18 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
                 <span>{boards.length} บอร์ด</span>
               </button>
             )}
-            {project && (
-              <Link
-                to={`/studio/${project.id}`}
-                className="dock__pill dock__icon"
-                aria-label="มุมมองรวมของโปรเจกต์"
-              >
-                <span className="dock__cards" aria-hidden="true">
-                  <span />
-                  <span />
-                </span>
-              </Link>
-            )}
+            <button
+              type="button"
+              className={`dock__pill dock__icon ${tidy ? 'dock__icon--on' : ''}`}
+              aria-label={tidy ? 'กลับไปมุมมองบอร์ด' : 'มุมมองรวม: เรียงการ์ดและกรอง'}
+              aria-pressed={tidy}
+              onClick={() => setTidy((t) => !t)}
+            >
+              <span className="dock__cards" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </button>
             <button
               type="button"
               className="dock__pill dock__icon"
