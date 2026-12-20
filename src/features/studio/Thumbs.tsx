@@ -1,4 +1,4 @@
-import type { Idea } from '../../store/types';
+import { ideaPicture, type Idea } from '../../store/types';
 
 const tones = ['var(--olive)', 'var(--sand)', 'var(--sage)', 'var(--tan)', 'var(--moss)'];
 
@@ -9,8 +9,8 @@ export function Thumbs({ ideas, size = 'md' }: { ideas: Idea[]; size?: 'md' | 'l
     <span className={`thumbs thumbs--${size}`} aria-hidden="true">
       {shown.length === 0 && <span className="thumbs__tile thumbs__tile--empty" />}
       {shown.map((idea, n) =>
-        idea.image ? (
-          <img key={idea.id} className="thumbs__tile" src={idea.image} alt="" />
+        ideaPicture(idea) ? (
+          <img key={idea.id} className="thumbs__tile" src={ideaPicture(idea)} alt="" />
         ) : (
           <span
             key={idea.id}

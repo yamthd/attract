@@ -6,6 +6,7 @@ import { StickerPicker } from '../../ui/Sticker';
 import { DestinationSelect } from './Destination';
 import { fromDestination, toDestination } from './destinationValue';
 import { SourceChip } from '../board/SourceChip';
+import { ideaPicture } from '../../store/types';
 
 const typeLabel = { link: 'จากลิงก์', image: 'รูป', note: 'จดเอง' };
 
@@ -40,7 +41,7 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
         </>
       }
     >
-      {idea.image && <img className="idea-sheet__image" src={idea.image} alt="" />}
+      {ideaPicture(idea) && <img className="idea-sheet__image" src={ideaPicture(idea)} alt="" />}
       {idea.url && (
         <div className="idea-sheet__link">
           <SourceChip url={idea.url} />

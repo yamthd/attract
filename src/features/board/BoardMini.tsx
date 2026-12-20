@@ -1,6 +1,7 @@
-import type { Idea } from '../../store/types';
+import { ideaPicture, type Idea } from '../../store/types';
 import { isPillNote } from './cardKind';
 import { tiltFor } from './layout';
+import { cssUrl } from '../../lib/image';
 
 const tones = ['var(--olive)', 'var(--sand)', 'var(--sage)', 'var(--tan)', 'var(--moss)'];
 const SCALE = 0.34;
@@ -28,7 +29,7 @@ export function BoardMini({ ideas }: { ideas: Idea[] }) {
           height: h,
           transform: `rotate(${pos.r}deg)`,
           background: idea.type === 'note' ? '#fff' : tones[n % tones.length],
-          backgroundImage: idea.image ? `url(${idea.image})` : undefined,
+          backgroundImage: ideaPicture(idea) ? cssUrl(ideaPicture(idea)!) : undefined,
         };
         return (
           <span

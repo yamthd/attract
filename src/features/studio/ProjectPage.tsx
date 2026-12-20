@@ -16,6 +16,8 @@ import { domainOf } from '../../lib/url';
 import { BoardMini } from '../board/BoardMini';
 import { IdeaSheet } from './IdeaSheet';
 import './studio.css';
+import { ideaPicture } from '../../store/types';
+import { cssUrl } from '../../lib/image';
 
 const looseTones = ['var(--sage)', 'var(--sand)', 'var(--tan)'];
 
@@ -122,8 +124,8 @@ export function ProjectPage() {
                       type="button"
                       className={`loose__piece ${idea.type === 'note' ? 'loose__piece--note' : ''}`}
                       style={
-                        idea.image
-                          ? { backgroundImage: `url(${idea.image})` }
+                        ideaPicture(idea)
+                          ? { backgroundImage: cssUrl(ideaPicture(idea)!) }
                           : idea.type === 'note'
                             ? undefined
                             : { background: looseTones[n % looseTones.length] }

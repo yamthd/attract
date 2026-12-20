@@ -1,9 +1,10 @@
-import { forwardRef, type CSSProperties, type PointerEvent } from 'react';
+import { forwardRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { domainOf } from '../../lib/url';
-import type { Idea } from '../../store/types';
+import { ideaPicture, type Idea } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
 import { isPillNote } from './cardKind';
 import { SourceChip } from './SourceChip';
+import { dropBrokenThumb } from './useLinkThumbnails';
 
 const videoHosts = ['tiktok', 'youtu'];
 
@@ -45,6 +46,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   { idea, initial, style, lifted, dropTarget, onPointerDown, onActivate, onNudge, decorative, unit },
   ref,
 ) {
+  const [badPicture, setBadPicture] = useState<string | null>(null);
   const label = idea.text.trim() || (idea.url ? domainOf(idea.url) : 'รูป');
   const common = decorative
     ? { ref, style, 'aria-hidden': true }
@@ -104,7 +106,10 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   }
 
   const tone = idea.url ? linkTone(idea.url) : { bg: 'var(--sand)', dark: false };
-  const onPhoto = Boolean(idea.image);
+  // The user's photo, else the link's cover picture (hidden again if it fails to load).
+  const picture = ideaPicture(idea);
+  const shown = picture && picture !== badPicture ? picture : undefined;
+  const onPhoto = Boolean(shown);
   const isVideo = !idea.image && idea.url && videoHosts.some((h) => domainOf(idea.url!).includes(h));
   return (
     <div {...common} className={`bcard bcard--${idea.type} ${state}`}>
@@ -112,7 +117,17 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
         className={`bcard__media ${onPhoto ? 'bcard__media--photo' : ''}`}
         style={onPhoto ? undefined : { background: tone.bg }}
       >
-        {idea.image && <img src={idea.image} alt="" draggable={false} />}
+        {shown && (
+          <img
+            src={shown}
+            alt=""
+            draggable={false}
+            onError={() => {
+              setBadPicture(shown);
+              if (!idea.image) dropBrokenThumb(idea);
+            }}
+          />
+        )}
         {idea.text && (
           <span className={`bcard__cap ${onPhoto || tone.dark ? 'bcard__cap--light' : ''}`}>{idea.text}</span>
         )}

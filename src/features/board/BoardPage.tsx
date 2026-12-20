@@ -2,7 +2,7 @@ import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findUrl } from '../../lib/url';
 import { countStickers, useStore } from '../../store/store';
-import { sortStickers, type Idea, type Sticker } from '../../store/types';
+import { ideaPicture, sortStickers, type Idea, type Sticker } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
@@ -20,6 +20,7 @@ import { IdeaCanvas } from './IdeaCanvas';
 import { PasteSheet } from './PasteSheet';
 import { StickerDrawer } from './StickerDrawer';
 import { TidyView } from './TidyView';
+import { useLinkThumbnails } from './useLinkThumbnails';
 import './board.css';
 
 const LOOSE = '_loose';
@@ -66,6 +67,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
     [allIdeas, inbox, projectId, boardId],
   );
   const boards = useMemo(() => allBoards.filter((b) => b.projectId === projectId), [allBoards, projectId]);
+  useLinkThumbnails(ideas);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -337,7 +339,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
               >
                 <span className="dock__avatars" aria-hidden="true">
                   {otherBoards.slice(0, 2).map((b, n) => {
-                    const img = allIdeas.find((i) => i.boardId === b.id && i.image)?.image;
+                    const pic = allIdeas.find((i) => i.boardId === b.id && ideaPicture(i));
+                    const img = pic && ideaPicture(pic);
                     return img ? (
                       <img key={b.id} src={img} alt="" />
                     ) : (

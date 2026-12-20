@@ -48,6 +48,8 @@ export interface Idea {
   url?: string;
   /** Downscaled JPEG data URL. */
   image?: string;
+  /** A link's cover picture, found automatically: a small JPEG data URL, or the site's image URL. */
+  thumb?: string;
   /** Stickers on the card, in brief order (none = empty). */
   stickers: Sticker[];
   /** Where the card is pinned on its board canvas (px, degrees). Unset = not placed yet. */
@@ -61,6 +63,11 @@ export interface Idea {
 export interface IdeaGroup {
   id: string;
   at: number;
+}
+
+/** The picture to show for an idea: the user's own photo, else a link's cover. */
+export function ideaPicture(idea: Pick<Idea, 'image' | 'thumb'>): string | undefined {
+  return idea.image ?? (idea.thumb || undefined);
 }
 
 export interface CardPos {

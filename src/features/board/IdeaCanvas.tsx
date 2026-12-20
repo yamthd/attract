@@ -501,7 +501,7 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, onTapGroup, on
               ))}
               <BoardCard decorative idea={top} initial={initial} lifted={Boolean(live)} dropTarget={highlighted} />
               <span className={`bpile__tag ${sticker ? `tag--${sticker}` : 'bpile__tag--mixed'}`}>
-                {label} · {unit.members.length}
+                {unit.members.length} ชิ้น
               </span>
             </div>
           );

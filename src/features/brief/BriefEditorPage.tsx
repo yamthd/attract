@@ -3,7 +3,8 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { newId } from '../../lib/id';
 import { ideaLabel } from '../../store/brief';
 import { useStore } from '../../store/store';
-import { STICKERS, primarySticker, type Brief, type ShotTag } from '../../store/types';
+import { STICKERS, ideaPicture, primarySticker, type Brief, type ShotTag } from '../../store/types';
+import { cssUrl } from '../../lib/image';
 import { Button, IconButton } from '../../ui/Button';
 import { TextArea, TextInput } from '../../ui/Field';
 import { Icon } from '../../ui/Icon';
@@ -174,7 +175,7 @@ export function BriefEditorPage() {
                   <span className="shot__num mono">{String(index + 1).padStart(2, '0')}</span>
                   <span
                     className={`shot__thumb ${shot.tag === 'kit' ? 'shot__thumb--kit' : ''}`}
-                    style={idea?.image ? { backgroundImage: `url(${idea.image})` } : undefined}
+                    style={idea && ideaPicture(idea) ? { backgroundImage: cssUrl(ideaPicture(idea)!) } : undefined}
                     aria-hidden="true"
                   />
                   <span className="shot__body">
@@ -282,7 +283,7 @@ export function BriefEditorPage() {
                       })
                     }
                   >
-                    {idea.image ? <img src={idea.image} alt="" /> : <span className="pull-list__dot" />}
+                    {ideaPicture(idea) ? <img src={ideaPicture(idea)} alt="" /> : <span className="pull-list__dot" />}
                     <span>{ideaLabel(idea, 50)}</span>
                     {idea.stickers.map((s) => (
                       <StickerTag key={s} tag={s} />

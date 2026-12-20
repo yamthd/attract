@@ -2,7 +2,7 @@
  * Reads an image file and downscales it to a JPEG data URL, so photos and
  * screenshots stay small enough to keep on the device.
  */
-export async function fileToImage(file: File, maxSize = 1080, quality = 0.82): Promise<string> {
+export async function fileToImage(file: Blob, maxSize = 1080, quality = 0.82): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -13,4 +13,9 @@ export async function fileToImage(file: File, maxSize = 1080, quality = 0.82): P
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return canvas.toDataURL('image/jpeg', quality);
+}
+
+/** A CSS url() for an image source, quoted so a link from a website can't break out of it. */
+export function cssUrl(src: string): string {
+  return `url("${src.replace(/["\\\n\r]/g, (c) => encodeURIComponent(c))}")`;
 }

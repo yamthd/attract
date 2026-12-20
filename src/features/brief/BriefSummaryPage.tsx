@@ -5,6 +5,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { TopBar } from '../../ui/TopBar';
 import { useToast } from '../../ui/useToast';
 import './brief.css';
+import { ideaPicture } from '../../store/types';
 
 const tones = ['var(--olive)', 'var(--sage)', 'var(--tan)', 'var(--sand)', 'var(--ink)', 'var(--moss)'];
 
@@ -20,7 +21,10 @@ export function BriefSummaryPage() {
   if (!brief || !project) return <Navigate to="/studio" replace />;
 
   const pictures = brief.shots
-    .map((s) => ideas.find((i) => i.id === s.ideaId)?.image)
+    .map((s) => {
+      const idea = ideas.find((i) => i.id === s.ideaId);
+      return idea && ideaPicture(idea);
+    })
     .filter((src): src is string => Boolean(src));
   const done = brief.checklist.filter((c) => c.done).length;
   const missing = [!brief.hook && 'ฮุก', brief.shots.length === 0 && 'ช็อต', !brief.caption && 'แคปชัน'].filter(

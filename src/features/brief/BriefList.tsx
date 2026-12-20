@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../store/store';
-import type { Brief } from '../../store/types';
+import { ideaPicture, type Brief } from '../../store/types';
 import './brief.css';
 
 /** Brief cards: title, status, shot count and must-have progress. */
@@ -16,7 +16,10 @@ export function BriefList({ briefs, empty }: { briefs: Brief[]; empty: ReactNode
         const board = boards.find((b) => b.id === brief.boardId);
         const done = brief.checklist.filter((c) => c.done).length;
         const pictures = brief.shots
-          .map((s) => ideas.find((i) => i.id === s.ideaId)?.image)
+          .map((s) => {
+            const idea = ideas.find((i) => i.id === s.ideaId);
+            return idea && ideaPicture(idea);
+          })
           .filter(Boolean)
           .slice(0, 6) as string[];
         return (
