@@ -20,13 +20,17 @@ function linkTone(url: string): { bg: string; dark: boolean } {
 interface BoardCardProps {
   idea: Idea;
   initial: string;
-  style: CSSProperties;
+  style?: CSSProperties;
   lifted?: boolean;
   dropTarget?: boolean;
-  onPointerDown: (e: PointerEvent<HTMLDivElement>) => void;
-  onActivate: () => void;
+  onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
+  onActivate?: () => void;
   /** Arrow keys move the card (keyboard alternative to dragging). */
-  onNudge: (dx: number, dy: number) => void;
+  onNudge?: (dx: number, dy: number) => void;
+  /** Just the picture of the card (in a pile or a list); something around it handles input. */
+  decorative?: boolean;
+  /** Key the board uses to find this card under a finger. */
+  unit?: string;
 }
 
 const arrows: Record<string, [number, number]> = {
@@ -38,30 +42,33 @@ const arrows: Record<string, [number, number]> = {
 
 /** One idea pinned on the board canvas (H1): video/link, picture, quote or note pill. */
 export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function BoardCard(
-  { idea, initial, style, lifted, dropTarget, onPointerDown, onActivate, onNudge },
+  { idea, initial, style, lifted, dropTarget, onPointerDown, onActivate, onNudge, decorative, unit },
   ref,
 ) {
   const label = idea.text.trim() || (idea.url ? domainOf(idea.url) : 'รูป');
-  const common = {
-    ref,
-    style,
-    'data-idea-id': idea.id,
-    role: 'button',
-    tabIndex: 0,
-    'aria-label': `${idea.sticker ? `${stickerLabel[idea.sticker]}: ` : ''}${label}`,
-    'aria-description': 'แตะเพื่อแก้ ลากหรือกดลูกศรเพื่อย้าย',
-    onPointerDown,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onActivate();
-      } else if (arrows[e.key]) {
-        e.preventDefault();
-        const step = e.shiftKey ? 40 : 10;
-        onNudge(arrows[e.key][0] * step, arrows[e.key][1] * step);
-      }
-    },
-  };
+  const common = decorative
+    ? { ref, style, 'aria-hidden': true }
+    : {
+        ref,
+        style,
+        'data-idea-id': idea.id,
+        'data-unit': unit,
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `${idea.sticker ? `${stickerLabel[idea.sticker]}: ` : ''}${label}`,
+        'aria-description': 'แตะเพื่อแก้ ลากหรือกดลูกศรเพื่อย้าย',
+        onPointerDown,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onActivate?.();
+          } else if (arrows[e.key]) {
+            e.preventDefault();
+            const step = e.shiftKey ? 40 : 10;
+            onNudge?.(arrows[e.key][0] * step, arrows[e.key][1] * step);
+          }
+        },
+      };
   const state = [lifted && 'bcard--lifted', dropTarget && 'bcard--drop'].filter(Boolean).join(' ');
 
   if (isPillNote(idea)) {

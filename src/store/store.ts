@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { newId } from '../lib/id';
 import { buildBrief, type BriefSource } from './brief';
-import type { Board, Brief, Idea, Preset, ProfileInfo, Project, ProjectKind, Sticker } from './types';
+import type { Board, Brief, CardPos, Idea, Preset, ProfileInfo, Project, ProjectKind, Sticker } from './types';
 
 /**
  * IndexedDB keeps the data on this device and has room for images. Writes are
@@ -66,6 +66,10 @@ interface Actions {
   addIdeas(ideas: NewIdea[]): Idea[];
   updateIdea(id: string, patch: Partial<Omit<Idea, 'id' | 'createdAt'>>): void;
   deleteIdea(id: string): void;
+  /** Stack these cards (in order, last on top) into pile `groupId` at `pos`. */
+  groupIdeas(ids: string[], groupId: string, pos: CardPos): void;
+  /** Take these cards out of their pile; they get placed afresh next to it. */
+  ungroupIdeas(ids: string[]): void;
 
   addPreset(fields: PresetFields): Preset;
   updatePreset(id: string, fields: Partial<PresetFields>): void;
@@ -133,24 +137,48 @@ export const useStore = create<Data & Actions>()(
       },
       updateIdea: (id, patch) =>
         setState((s) => ({
-          ideas: s.ideas.map((i) => {
-            if (i.id !== id) return i;
-            const next = { ...i, ...patch };
-            // A card moved to another board gets placed afresh there.
-            const moved =
-              ('boardId' in patch && patch.boardId !== i.boardId) ||
-              ('projectId' in patch && patch.projectId !== i.projectId);
-            if (moved && !('pos' in patch)) delete next.pos;
-            return next;
-          }),
+          ideas: dropLonelyGroups(
+            s.ideas.map((i) => {
+              if (i.id !== id) return i;
+              const next = { ...i, ...patch };
+              // A card moved to another board gets placed afresh there.
+              const moved =
+                ('boardId' in patch && patch.boardId !== i.boardId) ||
+                ('projectId' in patch && patch.projectId !== i.projectId);
+              if (moved && !('pos' in patch)) delete next.pos;
+              if (moved) delete next.group;
+              return next;
+            }),
+          ),
         })),
       deleteIdea: (id) =>
         setState((s) => ({
-          ideas: s.ideas.filter((i) => i.id !== id),
+          ideas: dropLonelyGroups(s.ideas.filter((i) => i.id !== id)),
           briefs: s.briefs.map((b) => ({
             ...b,
             shots: b.shots.map((shot) => (shot.ideaId === id ? { ...shot, ideaId: null } : shot)),
           })),
+        })),
+      groupIdeas: (ids, groupId, pos) => {
+        const now = Date.now();
+        setState((s) => ({
+          ideas: s.ideas.map((i) => {
+            const n = ids.indexOf(i.id);
+            return n < 0 ? i : { ...i, pos, group: { id: groupId, at: now + n } };
+          }),
+        }));
+      },
+      ungroupIdeas: (ids) =>
+        setState((s) => ({
+          ideas: dropLonelyGroups(
+            s.ideas.map((i) => {
+              if (!ids.includes(i.id)) return i;
+              const next = { ...i };
+              delete next.group;
+              delete next.pos;
+              return next;
+            }),
+          ),
         })),
 
       addPreset: (fields) => {
@@ -196,6 +224,18 @@ export const useStore = create<Data & Actions>()(
     },
   ),
 );
+
+/** A pile of one is just a card: drop the group from cards left alone in theirs. */
+function dropLonelyGroups(ideas: Idea[]): Idea[] {
+  const sizes = new Map<string, number>();
+  for (const i of ideas) if (i.group) sizes.set(i.group.id, (sizes.get(i.group.id) ?? 0) + 1);
+  return ideas.map((i) => {
+    if (!i.group || sizes.get(i.group.id)! > 1) return i;
+    const next = { ...i };
+    delete next.group;
+    return next;
+  });
+}
 
 /** Ideas a sticker count is shown for, by sticker (null = no sticker). */
 export function countStickers(ideas: Idea[]): Record<Sticker | 'none', number> {

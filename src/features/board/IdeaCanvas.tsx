@@ -1,31 +1,70 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
+import { newId } from '../../lib/id';
 import { useStore } from '../../store/store';
 import type { CardPos, Idea } from '../../store/types';
 import { BoardCard } from './BoardCard';
+import { groupLabel, groupSticker } from './group';
 import { CANVAS_TOP, WORLD, estimateSize, placeIdeas } from './layout';
 
 interface IdeaCanvasProps {
   ideas: Idea[];
   /** Letter on the user's note pills. */
   initial: string;
-  /** Card a sticker is being dragged over. */
+  /** Card (idea id) or pile (group id) a sticker is being dragged over. */
   dropTargetId?: string | null;
   /** Tap on a card (not a drag). */
   onTap: (idea: Idea) => void;
+  /** Tap on a pile. */
+  onTapGroup: (groupId: string) => void;
+  /** Cards were stacked into a pile. */
+  onGrouped?: (members: Idea[]) => void;
   empty: ReactNode;
 }
 
+/** What moves on the board: a single card, or a pile of cards dropped onto each other. */
+interface Unit {
+  key: string;
+  group: string | null;
+  /** Bottom of the stack first; a single card is a stack of one. */
+  members: Idea[];
+  top: Idea;
+}
+
 interface Drag {
-  id: string;
+  key: string;
   x: number;
   y: number;
+}
+
+/** Hold a dragged card over another this long to stack them. */
+const HOLD_MS = 450;
+
+function toUnits(ideas: Idea[]): Unit[] {
+  const piles = new Map<string, Idea[]>();
+  for (const idea of ideas) {
+    if (idea.group) piles.set(idea.group.id, [...(piles.get(idea.group.id) ?? []), idea]);
+  }
+  const units: Unit[] = [];
+  const seen = new Set<string>();
+  for (const idea of ideas) {
+    const pile = idea.group ? piles.get(idea.group.id)! : null;
+    if (!pile || pile.length < 2) {
+      units.push({ key: `i:${idea.id}`, group: null, members: [idea], top: idea });
+    } else if (!seen.has(idea.group!.id)) {
+      seen.add(idea.group!.id);
+      const members = [...pile].sort((a, b) => a.group!.at - b.group!.at);
+      units.push({ key: `g:${idea.group!.id}`, group: idea.group!.id, members, top: members[members.length - 1] });
+    }
+  }
+  return units;
 }
 
 /** Where the board sits on screen: screen = board * s + (x, y). */
@@ -40,6 +79,13 @@ const MIN_SCALE = 0.15;
 const MAX_SCALE = 2.5;
 const EDGE = 56;
 const DOT = 18;
+
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
 
@@ -67,14 +113,20 @@ function zoomAt(c: Camera, s: number, px: number, py: number): Camera {
  * card to move it; where it lands is saved. New cards drop into a free spot in
  * the part of the board on screen.
  */
-export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaCanvasProps) {
+export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, onTapGroup, onGrouped, empty }: IdeaCanvasProps) {
   const updateIdea = useStore((s) => s.updateIdea);
+  const groupIdeas = useStore((s) => s.groupIdeas);
+  const units = useMemo(() => toUnits(ideas), [ideas]);
+  const unitsRef = useRef(units);
+  unitsRef.current = units;
   const viewRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef(new Map<string, HTMLDivElement>());
   const [size, setSize] = useState({ w: 390, h: 700 });
   const [cam, setCamState] = useState<Camera>(HOME);
   const camRef = useRef(cam);
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** Unit the dragged one will stack onto if let go now. */
+  const [mergeKey, setMergeKey] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>([]);
   /** Fingers / mouse buttons down on the board, by pointer id (bg: started off any card). */
   const pointers = useRef(new Map<number, { x: number; y: number; bg: boolean }>());
@@ -139,17 +191,20 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
     };
   };
 
-  // Give every new card a free spot once it has been measured.
+  // Give every new card (or pile) a free spot once it has been measured.
   useLayoutEffect(() => {
-    if (!ideas.some((i) => !i.pos)) return;
+    const tops = units.map((u) => u.top);
+    if (!tops.some((i) => !i.pos)) return;
     const measure = (id: string) => {
       const el = cardRefs.current.get(id);
       return el ? { w: el.offsetWidth, h: el.offsetHeight } : null;
     };
-    placeIdeas(ideas, measure, visible()).forEach((pos, id) => updateIdea(id, { pos }));
+    placeIdeas(tops, measure, visible()).forEach((pos, id) => {
+      units.find((u) => u.top.id === id)?.members.forEach((m) => updateIdea(m.id, { pos }));
+    });
     // Placed where the screen is now; moving the camera later must not re-place cards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ideas, updateIdea]);
+  }, [units, updateIdea]);
 
   const sizeOf = (idea: Idea) => {
     const el = cardRefs.current.get(idea.id);
@@ -164,7 +219,26 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
     };
   };
 
-  const bringToFront = (id: string) => setOrder((o) => [...o.filter((x) => x !== id), id]);
+  const bringToFront = (key: string) => setOrder((o) => [...o.filter((x) => x !== key), key]);
+
+  /** The other card or pile under a screen point, by unit key. */
+  const unitAt = (x: number, y: number, self: string) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const key = el.closest('[data-unit]')?.getAttribute('data-unit');
+      if (key && key !== self) return key;
+    }
+    return null;
+  };
+
+  /** Stack `from` onto `to`: into its pile, or a new one. The dropped cards go on top. */
+  const merge = (from: Unit, to: Unit) => {
+    const groupId = to.group ?? newId();
+    const ids = [...(to.group ? [] : [to.top.id]), ...from.members.map((m) => m.id)];
+    const pos = to.top.pos ?? from.top.pos!;
+    groupIdeas(ids, groupId, pos);
+    bringToFront(`g:${groupId}`);
+    onGrouped?.([...to.members, ...from.members]);
+  };
 
   // ---------- Pan with one finger on the background, pinch with two anywhere ----------
   const startGesture = () => {
@@ -191,7 +265,7 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
     const target = e.target as HTMLElement;
     if (target.closest('.zoom')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const bg = !target.closest('[data-idea-id]');
+    const bg = !target.closest('[data-unit]');
     if (bg) e.currentTarget.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { ...local(e), bg });
     // A second finger turns a card drag into a pinch.
@@ -221,23 +295,44 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
   };
 
   // ---------- Cards ----------
-  const startDrag = (e: ReactPointerEvent<HTMLDivElement>, idea: Idea) => {
-    if (e.button !== 0 || !idea.pos || pointers.current.size > 1) return;
+  const startDrag = (e: ReactPointerEvent<HTMLDivElement>, unit: Unit) => {
+    const origin = unit.top.pos;
+    if (e.button !== 0 || !origin || pointers.current.size > 1) return;
     const el = e.currentTarget;
-    const start = { x: e.clientX, y: e.clientY, cam: camRef.current, pos: idea.pos };
+    const start = { x: e.clientX, y: e.clientY, cam: camRef.current, pos: origin };
     let moved = false;
     let last = { x: start.pos.x, y: start.pos.y };
     let pointer = { x: e.clientX, y: e.clientY };
     let raf = 0;
+    // Hovering over another card: once held long enough, letting go stacks them.
+    let hover: string | null = null;
+    let hold = 0;
+    let armed: string | null = null;
     el.setPointerCapture(e.pointerId);
+
+    const track = () => {
+      const key = unitAt(pointer.x, pointer.y, unit.key);
+      if (key === hover) return;
+      hover = key;
+      armed = null;
+      setMergeKey(null);
+      window.clearTimeout(hold);
+      if (key) {
+        hold = window.setTimeout(() => {
+          armed = key;
+          setMergeKey(key);
+          navigator.vibrate?.(12);
+        }, HOLD_MS);
+      }
+    };
 
     const place = () => {
       const c = camRef.current;
       // Card follows the finger in board px, also while the board auto-pans.
       const x = start.pos.x + (pointer.x - start.x) / c.s - (c.x - start.cam.x) / c.s;
       const y = start.pos.y + (pointer.y - start.y) / c.s - (c.y - start.cam.y) / c.s;
-      last = clampPos(idea, x, y);
-      setDrag({ id: idea.id, ...last });
+      last = clampPos(unit.top, x, y);
+      setDrag({ key: unit.key, ...last });
     };
 
     // Near an edge, keep panning the board so a card can travel far.
@@ -249,6 +344,7 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
         const c = camRef.current;
         setCam({ ...c, x: c.x + dx, y: c.y + dy });
         place();
+        track();
       }
       raf = requestAnimationFrame(autoPan);
     };
@@ -257,14 +353,17 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
       pointer = { x: ev.clientX, y: ev.clientY };
       if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 6) return;
       if (!moved) {
-        bringToFront(idea.id);
+        bringToFront(unit.key);
         raf = requestAnimationFrame(autoPan);
       }
       moved = true;
       place();
+      track();
     };
     const stop = () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(hold);
+      setMergeKey(null);
       dragAbort.current = null;
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', end);
@@ -273,7 +372,9 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
     const end = (ev: PointerEvent) => {
       stop();
       if (moved) {
-        updateIdea(idea.id, { pos: { ...start.pos, ...last } });
+        const target = armed && ev.type === 'pointerup' ? unitsRef.current.find((u) => u.key === armed) : undefined;
+        if (target) merge(unit, target);
+        else unit.members.forEach((m) => updateIdea(m.id, { pos: { ...(m.pos ?? start.pos), ...last } }));
         setDrag(null);
       } else if (ev.type === 'pointerup') {
         // A touch tap is followed by a click; swallow it, or it lands on the
@@ -284,7 +385,8 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
         };
         window.addEventListener('click', swallow, { capture: true, once: true });
         window.setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 500);
-        onTap(idea);
+        if (unit.group) onTapGroup(unit.group);
+        else onTap(unit.top);
       }
     };
     // Pinch started: drop the drag, the card goes back to where it was.
@@ -298,9 +400,11 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
     el.addEventListener('pointercancel', end);
   };
 
-  const nudge = (idea: Idea, dx: number, dy: number) => {
-    if (!idea.pos) return;
-    updateIdea(idea.id, { pos: { ...idea.pos, ...clampPos(idea, idea.pos.x + dx, idea.pos.y + dy) } });
+  const nudge = (unit: Unit, dx: number, dy: number) => {
+    const pos = unit.top.pos;
+    if (!pos) return;
+    const next = clampPos(unit.top, pos.x + dx, pos.y + dy);
+    unit.members.forEach((m) => updateIdea(m.id, { pos: { ...(m.pos ?? pos), ...next } }));
   };
 
   const zoomBy = (f: number) => setCam(zoomAt(cam, cam.s * f, size.w / 2, size.h / 2));
@@ -320,34 +424,87 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, empty }: IdeaC
       onPointerCancel={onUp}
     >
       <div className="canvas__surface" style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` }}>
-        {ideas.map((idea) => {
-          const live = drag?.id === idea.id ? drag : null;
-          const pos = idea.pos ?? { x: 16, y: CANVAS_TOP, r: 0 };
-          const z = drag?.id === idea.id ? 1000 : order.indexOf(idea.id) + 2;
+        {units.map((unit) => {
+          const { top } = unit;
+          const live = drag?.key === unit.key ? drag : null;
+          const pos = top.pos ?? { x: 16, y: CANVAS_TOP, r: 0 };
+          const style = {
+            left: live?.x ?? pos.x,
+            top: live?.y ?? pos.y,
+            zIndex: live ? 1000 : order.indexOf(unit.key) + 2,
+            visibility: top.pos ? undefined : ('hidden' as const),
+            transform: `rotate(${pos.r}deg)${live ? ' scale(1.04)' : ''}`,
+          };
+          const ref = (el: HTMLDivElement | null) => {
+            if (el) cardRefs.current.set(top.id, el);
+            else cardRefs.current.delete(top.id);
+          };
+          const highlighted = mergeKey === unit.key || dropTargetId === (unit.group ?? top.id);
+          if (!unit.group) {
+            return (
+              <BoardCard
+                key={unit.key}
+                ref={ref}
+                idea={top}
+                initial={initial}
+                unit={unit.key}
+                lifted={Boolean(live)}
+                dropTarget={highlighted}
+                style={style}
+                onPointerDown={(e) => startDrag(e, unit)}
+                onActivate={() => onTap(top)}
+                onNudge={(dx, dy) => nudge(unit, dx, dy)}
+              />
+            );
+          }
+          const sticker = groupSticker(unit.members);
+          const label = groupLabel(unit.members);
+          const below = unit.members.slice(-3, -1);
           return (
-            <BoardCard
-              key={idea.id}
-              ref={(el) => {
-                if (el) cardRefs.current.set(idea.id, el);
-                else cardRefs.current.delete(idea.id);
+            <div
+              key={unit.key}
+              ref={ref}
+              className="bpile"
+              data-unit={unit.key}
+              data-group-id={unit.group}
+              role="button"
+              tabIndex={0}
+              aria-label={`กลุ่ม ${label} ${unit.members.length} ชิ้น`}
+              aria-description="แตะเพื่อดูในกลุ่ม ลากหรือกดลูกศรเพื่อย้าย"
+              style={style}
+              onPointerDown={(e) => startDrag(e, unit)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onTapGroup(unit.group!);
+                } else if (ARROWS[e.key]) {
+                  e.preventDefault();
+                  const step = e.shiftKey ? 40 : 10;
+                  nudge(unit, ARROWS[e.key][0] * step, ARROWS[e.key][1] * step);
+                }
               }}
-              idea={idea}
-              initial={initial}
-              lifted={Boolean(live)}
-              dropTarget={dropTargetId === idea.id}
-              style={{
-                left: live?.x ?? pos.x,
-                top: live?.y ?? pos.y,
-                zIndex: z,
-                visibility: idea.pos ? undefined : 'hidden',
-                transform: `rotate(${pos.r}deg)${live ? ' scale(1.04)' : ''}`,
-              }}
-              onPointerDown={(e) => startDrag(e, idea)}
-              onActivate={() => onTap(idea)}
-              onNudge={(dx, dy) => nudge(idea, dx, dy)}
-            />
+            >
+              {below.map((m, n) => (
+                <div key={m.id} className={`bpile__under bpile__under--${below.length - n}`}>
+                  <BoardCard decorative idea={m} initial={initial} />
+                </div>
+              ))}
+              <BoardCard decorative idea={top} initial={initial} lifted={Boolean(live)} dropTarget={highlighted} />
+              <span className={`bpile__tag ${sticker ? `tag--${sticker}` : 'bpile__tag--mixed'}`}>
+                {label} · {unit.members.length}
+              </span>
+            </div>
           );
         })}
+        {mergeKey &&
+          (() => {
+            const target = units.find((u) => u.key === mergeKey)?.top.pos;
+            return target ? (
+              <span className="bmerge" style={{ left: target.x, top: target.y - 34 }} aria-hidden="true">
+                ปล่อยเพื่อรวมกลุ่ม
+              </span>
+            ) : null;
+          })()}
       </div>
 
       {ideas.length === 0 && <div className="canvas__empty">{empty}</div>}

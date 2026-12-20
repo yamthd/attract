@@ -960,3 +960,127 @@
     border-style: solid;
   }
 }
+
+/* ---------- Piles: cards held over each other stack into a group ---------- */
+.app .board-page {
+  .bpile {
+    position: absolute;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+    transition: transform 0.12s ease;
+  }
+
+  .bpile:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 6px;
+    border-radius: 18px;
+  }
+
+  .bpile .bcard {
+    position: relative;
+    cursor: inherit;
+  }
+
+  .bpile__under {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* Cards underneath peek out at an angle, like a hand-made stack. */
+  .bpile__under--1 {
+    transform: translate(10px, 8px) rotate(6deg);
+  }
+
+  .bpile__under--2 {
+    transform: translate(-10px, 10px) rotate(-7deg);
+  }
+
+  .bpile__under .bcard {
+    box-shadow: 0 6px 16px rgba(30, 30, 20, 0.12);
+  }
+
+  .bpile__tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    font: 700 10px var(--font-mono);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(30, 30, 20, 0.16);
+  }
+
+  .bpile__tag--mixed {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .bmerge {
+    position: absolute;
+    z-index: 1001;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    background: var(--ink);
+    color: #fff;
+    font: 600 12px var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 16px rgba(30, 30, 20, 0.2);
+  }
+
+  /* Group sheet: the pile's cards side by side. */
+  .gsheet__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 14px;
+    align-items: start;
+  }
+
+  .gsheet__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .gsheet__open {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    display: flex;
+    justify-content: center;
+    text-align: left;
+  }
+
+  .gsheet__open .bcard {
+    position: relative;
+    cursor: pointer;
+    touch-action: auto;
+    box-shadow: 0 6px 16px rgba(30, 30, 20, 0.1);
+  }
+
+  .gsheet__out {
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface-2);
+    font: 500 12px var(--font-sans);
+    color: var(--ink);
+  }
+}

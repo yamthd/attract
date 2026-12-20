@@ -40,7 +40,15 @@ export interface Idea {
   sticker: Sticker | null;
   /** Where the card is pinned on its board canvas (px, degrees). Unset = not placed yet. */
   pos?: CardPos;
+  /** Pile on the board this card is stacked in. */
+  group?: IdeaGroup;
   createdAt: number;
+}
+
+/** Membership of a pile: cards dropped onto each other stack up (`at` orders the stack, newest on top). */
+export interface IdeaGroup {
+  id: string;
+  at: number;
 }
 
 export interface CardPos {

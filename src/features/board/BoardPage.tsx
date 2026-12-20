@@ -14,6 +14,8 @@ import { BriefSetupSheet } from '../brief/BriefSetupSheet';
 import { AddIdeaSheet } from '../studio/AddIdeaSheet';
 import { IdeaSheet } from '../studio/IdeaSheet';
 import { BoardSwitcherSheet } from './BoardSwitcherSheet';
+import { GroupSheet } from './GroupSheet';
+import { groupMembers, groupTitle } from './group';
 import { IdeaCanvas } from './IdeaCanvas';
 import { PasteSheet } from './PasteSheet';
 import { StickerDrawer } from './StickerDrawer';
@@ -66,6 +68,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const boards = useMemo(() => allBoards.filter((b) => b.projectId === projectId), [allBoards, projectId]);
 
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [addIdea, setAddIdea] = useState(false);
   const [pasteUrl, setPasteUrl] = useState<string | null>(null);
   const [pasteBar, setPasteBar] = useState(() => !readDismissed());
@@ -96,23 +99,32 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const counts = countStickers(ideas);
   const initial = name.trim().charAt(0) || 'ฉ';
 
-  const applySticker = (idea: Idea, sticker: Sticker) => {
-    const off = idea.sticker === sticker;
-    updateIdea(idea.id, { sticker: off ? null : sticker });
-    toast.show(off ? `เอา ${stickerLabel[sticker]} ออกแล้ว` : `แปะ ${stickerLabel[sticker]} แล้ว`);
+  /** Sticks `sticker` on these cards (a card, or every card of a pile); off again if they all have it. */
+  const applySticker = (targets: Idea[], sticker: Sticker) => {
+    const off = targets.every((i) => i.sticker === sticker);
+    targets.forEach((i) => updateIdea(i.id, { sticker: off ? null : sticker }));
+    const what = targets.length > 1 ? ` ทั้งกลุ่ม (${targets.length} ชิ้น)` : '';
+    toast.show(off ? `เอา ${stickerLabel[sticker]} ออกแล้ว${what}` : `แปะ ${stickerLabel[sticker]} แล้ว${what}`);
   };
 
   const onCardTap = (idea: Idea) => {
-    if (stickerMode && armed) applySticker(idea, armed);
+    if (stickerMode && armed) applySticker([idea], armed);
     else setOpenId(idea.id);
   };
 
-  const cardAt = (x: number, y: number) =>
-    document
-      .elementsFromPoint(x, y)
-      .map((el) => el.closest('[data-idea-id]'))
-      .find(Boolean)
-      ?.getAttribute('data-idea-id') ?? null;
+  const onGroupTap = (groupId: string) => {
+    if (stickerMode && armed) applySticker(groupMembers(ideas, groupId), armed);
+    else setOpenGroup(groupId);
+  };
+
+  /** Card (idea id) or pile (group id) under a screen point. */
+  const cardAt = (x: number, y: number) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const hit = el.closest('[data-idea-id], [data-group-id]');
+      if (hit) return hit.getAttribute('data-idea-id') ?? hit.getAttribute('data-group-id');
+    }
+    return null;
+  };
 
   const startStickerDrag = (sticker: Sticker, e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
@@ -137,8 +149,11 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         setArmed((a) => (a === sticker ? null : sticker));
         return;
       }
-      const idea = target ? useStore.getState().ideas.find((i) => i.id === target) : undefined;
-      if (idea) applySticker(idea, sticker);
+      const all = useStore.getState().ideas;
+      const idea = target ? all.find((i) => i.id === target) : undefined;
+      const pile = target && !idea ? groupMembers(all, target) : [];
+      if (idea) applySticker([idea], sticker);
+      else if (pile.length) applySticker(pile, sticker);
       else toast.show('ปล่อยบนการ์ดเพื่อแปะ');
     };
     window.addEventListener('pointermove', move);
@@ -239,6 +254,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           initial={initial}
           dropTargetId={dropTarget}
           onTap={onCardTap}
+          onTapGroup={onGroupTap}
+          onGrouped={(members) => toast.show(`รวมเป็น${groupTitle(members)}แล้ว · ${members.length} ชิ้น`)}
           empty={emptyState}
         />
       )}
@@ -369,6 +386,15 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
       )}
 
       <IdeaSheet ideaId={openId} onClose={() => setOpenId(null)} />
+      <GroupSheet
+        groupId={openGroup}
+        initial={initial}
+        onClose={() => setOpenGroup(null)}
+        onOpenIdea={(id) => {
+          setOpenGroup(null);
+          setOpenId(id);
+        }}
+      />
       <AddIdeaSheet
         open={addIdea}
         onClose={() => setAddIdea(false)}
