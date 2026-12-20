@@ -255,7 +255,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           dropTargetId={dropTarget}
           onTap={onCardTap}
           onTapGroup={onGroupTap}
-          onGrouped={(members) => toast.show(`รวมเป็น${groupTitle(members)}แล้ว · ${members.length} ชิ้น`)}
+          onGrouped={(members) => toast.show(`รวมเป็น${groupTitle(members)} แล้ว · ${members.length} ชิ้น`)}
           empty={emptyState}
         />
       )}
