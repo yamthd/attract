@@ -433,180 +433,183 @@ function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file
           </button>
         </div>
 
-        {tool === 'sticker' && (
-          <div className="vpanel">
-            <p className="vpanel__hint">แตะ = แปะตรง {formatTime(t)}</p>
-            <div className="vchips">
-              {STICKERS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`vchip tag--${s}`}
-                  aria-pressed={Boolean(pinAtHead?.stickers.includes(s))}
-                  onClick={() => toggleSticker(s)}
-                >
-                  {stickerShort[s]}
-                </button>
-              ))}
+        {/* Only this part scrolls, so the video and its timeline stay on screen together. */}
+        <div className="veditor__scroll">
+          {tool === 'sticker' && (
+            <div className="vpanel">
+              <p className="vpanel__hint">แตะ = แปะตรง {formatTime(t)}</p>
+              <div className="vchips">
+                {STICKERS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`vchip tag--${s}`}
+                    aria-pressed={Boolean(pinAtHead?.stickers.includes(s))}
+                    onClick={() => toggleSticker(s)}
+                  >
+                    {stickerShort[s]}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {tool === 'text' && (
-          <form
-            className="vpanel"
-            onSubmit={(e) => {
-              e.preventDefault();
-              addNote(noteText);
-            }}
-          >
-            <p className="vpanel__hint">โน้ตตรง {formatTime(t)} · พูดผ่านไมค์บนแป้นพิมพ์ก็ได้</p>
-            <div className="vnote">
-              <input
-                className="input"
-                aria-label="โน้ต"
-                placeholder="เปิดด้วยคำถาม แต่เปลี่ยนเป็นราคาร้านเรา"
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-              />
-              <button type="submit" className="btn btn--dark btn--md" disabled={!noteText.trim()}>
-                ใส่
-              </button>
-            </div>
-            <div className="vchips">
-              {notePrompts.map((n) => (
-                <button key={n} type="button" className="vchip" onClick={() => addNote(n)}>
-                  {n}
-                </button>
-              ))}
-            </div>
-          </form>
-        )}
-
-        {marked && (
-          <section className="vmarks" aria-label="ที่จดไว้">
-            {[...ranges]
-              .sort((a, b) => a.start - b.start)
-              .map((r) => {
-                const n = ranges.indexOf(r) + 1;
-                const on = r.id === selected;
-                return (
-                  <div key={r.id} className={`vmark ${on ? 'vmark--on' : ''}`}>
-                    <button
-                      type="button"
-                      className="vmark__main"
-                      onClick={() => {
-                        setSelected(r.id);
-                        seek(r.start);
-                      }}
-                    >
-                      <b>
-                        ช่วง {n} · {formatTime(r.start)}–{formatTime(r.end)}
-                      </b>
-                      <span>
-                        {Math.max(1, Math.round(r.end - r.start))} วิ
-                        {r.stickers.length ? ` · ${r.stickers.map((s) => stickerShort[s]).join(' ')}` : ''}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="vmark__del"
-                      aria-label={`ลบช่วง ${n}`}
-                      onClick={() => setRanges((all) => all.filter((x) => x.id !== r.id))}
-                    >
-                      <Icon name="close" size={14} strokeWidth={2.4} />
-                    </button>
-                    {on && (
-                      <div className="vmark__edit">
-                        <button type="button" className="vchip" onClick={() => setEdge(r.id, 'start', t)}>
-                          เริ่มตรง {formatTime(t)}
-                        </button>
-                        <button type="button" className="vchip" onClick={() => setEdge(r.id, 'end', t)}>
-                          จบตรง {formatTime(t)}
-                        </button>
-                        {STICKERS.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            className={`vchip tag--${s}`}
-                            aria-pressed={r.stickers.includes(s)}
-                            onClick={() =>
-                              setRanges((all) =>
-                                all.map((x) =>
-                                  x.id === r.id
-                                    ? {
-                                        ...x,
-                                        stickers: x.stickers.includes(s)
-                                          ? x.stickers.filter((y) => y !== s)
-                                          : sortStickers([...x.stickers, s]),
-                                      }
-                                    : x,
-                                ),
-                              )
-                            }
-                          >
-                            {stickerShort[s]}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            {frames.map((f) => (
-              <div key={f.id} className="vmark">
-                <button type="button" className="vmark__main vmark__main--frame" onClick={() => seek(f.t)}>
-                  <img src={f.image} alt="" />
-                  <b>เฟรม {formatTime(f.t)}</b>
-                </button>
-                <button
-                  type="button"
-                  className="vmark__del"
-                  aria-label={`ลบเฟรม ${formatTime(f.t)}`}
-                  onClick={() => setFrames((all) => all.filter((x) => x.id !== f.id))}
-                >
-                  <Icon name="close" size={14} strokeWidth={2.4} />
+          {tool === 'text' && (
+            <form
+              className="vpanel"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addNote(noteText);
+              }}
+            >
+              <p className="vpanel__hint">โน้ตตรง {formatTime(t)} · พูดผ่านไมค์บนแป้นพิมพ์ก็ได้</p>
+              <div className="vnote">
+                <input
+                  className="input"
+                  aria-label="โน้ต"
+                  placeholder="เปิดด้วยคำถาม แต่เปลี่ยนเป็นราคาร้านเรา"
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                />
+                <button type="submit" className="btn btn--dark btn--md" disabled={!noteText.trim()}>
+                  ใส่
                 </button>
               </div>
-            ))}
-            {[...pins]
-              .sort((a, b) => a.t - b.t)
-              .map((p) => (
-                <div key={p.id} className="vmark">
-                  <button type="button" className="vmark__main" onClick={() => seek(p.t)}>
-                    <b>
-                      {formatTime(p.t)}
-                      {p.stickers.length ? ` · ${p.stickers.map((s) => stickerShort[s]).join(' + ')}` : ''}
-                    </b>
-                    {p.note && <span>{p.note}</span>}
+              <div className="vchips">
+                {notePrompts.map((n) => (
+                  <button key={n} type="button" className="vchip" onClick={() => addNote(n)}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </form>
+          )}
+
+          {marked && (
+            <section className="vmarks" aria-label="ที่จดไว้">
+              {[...ranges]
+                .sort((a, b) => a.start - b.start)
+                .map((r) => {
+                  const n = ranges.indexOf(r) + 1;
+                  const on = r.id === selected;
+                  return (
+                    <div key={r.id} className={`vmark ${on ? 'vmark--on' : ''}`}>
+                      <button
+                        type="button"
+                        className="vmark__main"
+                        onClick={() => {
+                          setSelected(r.id);
+                          seek(r.start);
+                        }}
+                      >
+                        <b>
+                          ช่วง {n} · {formatTime(r.start)}–{formatTime(r.end)}
+                        </b>
+                        <span>
+                          {Math.max(1, Math.round(r.end - r.start))} วิ
+                          {r.stickers.length ? ` · ${r.stickers.map((s) => stickerShort[s]).join(' ')}` : ''}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="vmark__del"
+                        aria-label={`ลบช่วง ${n}`}
+                        onClick={() => setRanges((all) => all.filter((x) => x.id !== r.id))}
+                      >
+                        <Icon name="close" size={14} strokeWidth={2.4} />
+                      </button>
+                      {on && (
+                        <div className="vmark__edit">
+                          <button type="button" className="vchip" onClick={() => setEdge(r.id, 'start', t)}>
+                            เริ่มตรง {formatTime(t)}
+                          </button>
+                          <button type="button" className="vchip" onClick={() => setEdge(r.id, 'end', t)}>
+                            จบตรง {formatTime(t)}
+                          </button>
+                          {STICKERS.map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              className={`vchip tag--${s}`}
+                              aria-pressed={r.stickers.includes(s)}
+                              onClick={() =>
+                                setRanges((all) =>
+                                  all.map((x) =>
+                                    x.id === r.id
+                                      ? {
+                                          ...x,
+                                          stickers: x.stickers.includes(s)
+                                            ? x.stickers.filter((y) => y !== s)
+                                            : sortStickers([...x.stickers, s]),
+                                        }
+                                      : x,
+                                  ),
+                                )
+                              }
+                            >
+                              {stickerShort[s]}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              {frames.map((f) => (
+                <div key={f.id} className="vmark">
+                  <button type="button" className="vmark__main vmark__main--frame" onClick={() => seek(f.t)}>
+                    <img src={f.image} alt="" />
+                    <b>เฟรม {formatTime(f.t)}</b>
                   </button>
                   <button
                     type="button"
                     className="vmark__del"
-                    aria-label={`ลบหมุด ${formatTime(p.t)}`}
-                    onClick={() => setPins((all) => all.filter((x) => x.id !== p.id))}
+                    aria-label={`ลบเฟรม ${formatTime(f.t)}`}
+                    onClick={() => setFrames((all) => all.filter((x) => x.id !== f.id))}
                   >
                     <Icon name="close" size={14} strokeWidth={2.4} />
                   </button>
                 </div>
               ))}
-          </section>
-        )}
+              {[...pins]
+                .sort((a, b) => a.t - b.t)
+                .map((p) => (
+                  <div key={p.id} className="vmark">
+                    <button type="button" className="vmark__main" onClick={() => seek(p.t)}>
+                      <b>
+                        {formatTime(p.t)}
+                        {p.stickers.length ? ` · ${p.stickers.map((s) => stickerShort[s]).join(' + ')}` : ''}
+                      </b>
+                      {p.note && <span>{p.note}</span>}
+                    </button>
+                    <button
+                      type="button"
+                      className="vmark__del"
+                      aria-label={`ลบหมุด ${formatTime(p.t)}`}
+                      onClick={() => setPins((all) => all.filter((x) => x.id !== p.id))}
+                    >
+                      <Icon name="close" size={14} strokeWidth={2.4} />
+                    </button>
+                  </div>
+                ))}
+            </section>
+          )}
 
-        <p className="vsum">
-          {!duration
-            ? 'กำลังเปิดวิดีโอ…'
-            : long && !marked
-              ? `วิดีโอยาวเกิน ${LONG_VIDEO / 60} นาที · ตัดช่วงที่อยากได้ก่อนเก็บ`
-              : !marked
-                ? 'ไม่ต้องทำครบ ใส่แค่ที่อยากจด · ไม่จดอะไรเลย = เก็บทั้งคลิป'
-                : `กด เก็บ แล้วจะได้ ${pieces.length} ชิ้น${clips ? ` · คลิป ${clips}` : ''}${stills ? ` · เฟรม ${stills}` : ''} · เก็บเฉพาะในเครื่องนี้`}
-        </p>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
+          <p className="vsum">
+            {!duration
+              ? 'กำลังเปิดวิดีโอ…'
+              : long && !marked
+                ? `วิดีโอยาวเกิน ${LONG_VIDEO / 60} นาที · ตัดช่วงที่อยากได้ก่อนเก็บ`
+                : !marked
+                  ? 'ไม่ต้องทำครบ ใส่แค่ที่อยากจด · ไม่จดอะไรเลย = เก็บทั้งคลิป'
+                  : `กด เก็บ แล้วจะได้ ${pieces.length} ชิ้น${clips ? ` · คลิป ${clips}` : ''}${stills ? ` · เฟรม ${stills}` : ''} · เก็บเฉพาะในเครื่องนี้`}
           </p>
-        )}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
 
       <footer className="veditor__foot">
