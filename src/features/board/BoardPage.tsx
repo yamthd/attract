@@ -237,7 +237,6 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         <IdeaCanvas
           ideas={ideas}
           initial={initial}
-          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 190}
           dropTargetId={dropTarget}
           onTap={onCardTap}
           empty={emptyState}

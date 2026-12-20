@@ -25,6 +25,59 @@
     position: relative;
   }
 
+  /* The scrapbook board: a large world panned and zoomed by a camera transform. */
+  .canvas--world {
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    background-color: var(--paper);
+    background-image: radial-gradient(var(--stone) 1.2px, transparent 1.2px);
+  }
+
+  .canvas--world:active {
+    cursor: grabbing;
+  }
+
+  .canvas--world .canvas__surface {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+
+  .zoom {
+    position: absolute;
+    top: 84px;
+    right: 16px;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 14px rgba(30, 30, 20, 0.08);
+  }
+
+  .zoom__btn,
+  .zoom__level {
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+  }
+
+  .zoom__btn {
+    width: 40px;
+    font: 500 20px var(--font-sans);
+  }
+
+  .zoom__level {
+    min-width: 48px;
+    font: 600 11px var(--font-mono);
+  }
+
   .canvas__empty {
     position: absolute;
     left: 16px;
