@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { fileToImage } from '../../lib/image';
 import { domainOf, findUrl, sourceBadge } from '../../lib/url';
 import { useStore, type NewIdea } from '../../store/store';
-import { STICKERS, type Sticker } from '../../store/types';
+import { STICKERS, sortStickers, type Sticker } from '../../store/types';
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
-import { stickerLabel } from '../../ui/stickers';
+import { stickerShort } from '../../ui/stickers';
 import { DestinationSelect } from './Destination';
 import { fromDestination, type DestinationValue } from './destinationValue';
 
@@ -31,7 +31,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const [url, setUrl] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [note, setNote] = useState('');
-  const [sticker, setSticker] = useState<Sticker | null>(null);
+  const [stickers, setStickers] = useState<Sticker[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -89,7 +89,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
       setError('ลิงก์นี้ไม่ถูกต้อง');
       return null;
     }
-    const base = { projectId: null, boardId: null, sticker };
+    const base = { projectId: null, boardId: null, stickers };
     const ideas: NewIdea[] = [];
     if (link) ideas.push({ ...base, type: 'link', url: link, text: '' });
     if (only !== 'link') {
@@ -315,11 +315,13 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
             key={s}
             type="button"
             className={`add-stickers__chip tag--${s}`}
-            aria-pressed={sticker === s}
-            onClick={() => setSticker(sticker === s ? null : s)}
+            aria-pressed={stickers.includes(s)}
+            onClick={() =>
+              setStickers(stickers.includes(s) ? stickers.filter((x) => x !== s) : sortStickers([...stickers, s]))
+            }
           >
-            {s === 'highlight' ? 'HIGH' : stickerLabel[s]}
-            {sticker === s ? ' ✓' : ''}
+            {stickerShort[s]}
+            {stickers.includes(s) ? ' ✓' : ''}
           </button>
         ))}
       </div>

@@ -2,7 +2,7 @@ import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { findUrl } from '../../lib/url';
 import { countStickers, useStore } from '../../store/store';
-import type { Idea, Sticker } from '../../store/types';
+import { sortStickers, type Idea, type Sticker } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/Icon';
@@ -99,10 +99,17 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const counts = countStickers(ideas);
   const initial = name.trim().charAt(0) || 'ฉ';
 
-  /** Sticks `sticker` on these cards (a card, or every card of a pile); off again if they all have it. */
+  /**
+   * Adds `sticker` to these cards (a card, or every card of a pile), next to any they already have;
+   * takes it off again if they all have it.
+   */
   const applySticker = (targets: Idea[], sticker: Sticker) => {
-    const off = targets.every((i) => i.sticker === sticker);
-    targets.forEach((i) => updateIdea(i.id, { sticker: off ? null : sticker }));
+    const off = targets.every((i) => i.stickers.includes(sticker));
+    targets.forEach((i) =>
+      updateIdea(i.id, {
+        stickers: off ? i.stickers.filter((s) => s !== sticker) : sortStickers([...i.stickers, sticker]),
+      }),
+    );
     const what = targets.length > 1 ? ` ทั้งกลุ่ม (${targets.length} ชิ้น)` : '';
     toast.show(off ? `เอา ${stickerLabel[sticker]} ออกแล้ว${what}` : `แปะ ${stickerLabel[sticker]} แล้ว${what}`);
   };
@@ -242,7 +249,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         <TidyView
           ideas={ideas}
           initial={initial}
-          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 240) : 230}
+          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 280) : 230}
           dropTargetId={dropTarget}
           onTap={onCardTap}
           hideFilters={stickerMode}
@@ -405,8 +412,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         url={pasteUrl}
         boardName={title}
         onClose={() => setPasteUrl(null)}
-        onSave={(url, sticker) => {
-          addIdeas([{ projectId, boardId, type: 'link', url, text: '', sticker }]);
+        onSave={(url, stickers) => {
+          addIdeas([{ projectId, boardId, type: 'link', url, text: '', stickers }]);
           setPasteUrl(null);
           toast.show('แปะการ์ดลิงก์แล้ว');
         }}

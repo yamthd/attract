@@ -55,7 +55,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
         'data-unit': unit,
         role: 'button',
         tabIndex: 0,
-        'aria-label': `${idea.sticker ? `${stickerLabel[idea.sticker]}: ` : ''}${label}`,
+        'aria-label': `${idea.stickers.length ? `${idea.stickers.map((s) => stickerLabel[s]).join(', ')}: ` : ''}${label}`,
         'aria-description': 'แตะเพื่อแก้ ลากหรือกดลูกศรเพื่อย้าย',
         onPointerDown,
         onKeyDown: (e: React.KeyboardEvent) => {
@@ -88,8 +88,14 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   if (idea.type === 'note') {
     return (
       <div {...common} className={`bcard bcard--quote ${state}`}>
-        {idea.sticker && (
-          <span className={`btag btag--static tag--${idea.sticker}`}>{stickerLabel[idea.sticker]}</span>
+        {idea.stickers.length > 0 && (
+          <span className="btags btags--static">
+            {idea.stickers.map((s) => (
+              <span key={s} className={`btag tag--${s}`}>
+                {stickerLabel[s]}
+              </span>
+            ))}
+          </span>
         )}
         <p className="bcard__quote">“{idea.text}”</p>
         <span className="bcard__mine">โน้ตของฉัน</span>
@@ -110,7 +116,15 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
         {idea.text && (
           <span className={`bcard__cap ${onPhoto || tone.dark ? 'bcard__cap--light' : ''}`}>{idea.text}</span>
         )}
-        {idea.sticker && <span className={`btag tag--${idea.sticker}`}>{stickerLabel[idea.sticker]}</span>}
+        {idea.stickers.length > 0 && (
+          <span className="btags">
+            {idea.stickers.map((s) => (
+              <span key={s} className={`btag tag--${s}`}>
+                {stickerLabel[s]}
+              </span>
+            ))}
+          </span>
+        )}
         {isVideo && (
           <span className="bcard__play" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#1B1B18">

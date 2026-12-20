@@ -58,7 +58,7 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
       </Field>
       <div className="field">
         <span className="field__label">สติกเกอร์</span>
-        <StickerPicker value={idea.sticker} onChange={(sticker) => updateIdea(idea.id, { sticker })} />
+        <StickerPicker value={idea.stickers} onChange={(stickers) => updateIdea(idea.id, { stickers })} />
       </div>
       <Field label="เก็บไว้ที่">
         <DestinationSelect

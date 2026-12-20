@@ -3,7 +3,18 @@ import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { newId } from '../lib/id';
 import { buildBrief, type BriefSource } from './brief';
-import type { Board, Brief, CardPos, Idea, Preset, ProfileInfo, Project, ProjectKind, Sticker } from './types';
+import {
+  STICKERS,
+  type Board,
+  type Brief,
+  type CardPos,
+  type Idea,
+  type Preset,
+  type ProfileInfo,
+  type Project,
+  type ProjectKind,
+  type Sticker,
+} from './types';
 
 /**
  * IndexedDB keeps the data on this device and has room for images. Writes are
@@ -47,7 +58,7 @@ export interface Data {
   briefs: Brief[];
 }
 
-export type NewIdea = Pick<Idea, 'projectId' | 'boardId' | 'type' | 'text' | 'url' | 'image' | 'sticker'> & {
+export type NewIdea = Pick<Idea, 'projectId' | 'boardId' | 'type' | 'text' | 'url' | 'image' | 'stickers'> & {
   pos?: Idea['pos'];
 };
 export type PresetFields = Omit<Preset, 'id' | 'createdAt'>;
@@ -206,13 +217,19 @@ export const useStore = create<Data & Actions>()(
         })),
       deleteBrief: (id) => setState((s) => ({ briefs: s.briefs.filter((b) => b.id !== id) })),
 
-      replaceAll: (data) => setState({ ...emptyData, ...data }),
+      replaceAll: (data) => setState({ ...emptyData, ...data, ideas: (data.ideas ?? []).map(normalizeIdea) }),
       clearAll: () => setState(emptyData),
     }),
     {
       name: 'attract-data',
-      version: 1,
+      version: 2,
       storage: idbStorage,
+      // v1 cards had one `sticker`; v2 cards can have several.
+      migrate: (persisted, version) => {
+        const data = persisted as Data;
+        if (version < 2 && data?.ideas) return { ...data, ideas: data.ideas.map(normalizeIdea) };
+        return data;
+      },
       partialize: ({ profile, projects, boards, ideas, presets, briefs }) => ({
         profile,
         projects,
@@ -237,9 +254,19 @@ function dropLonelyGroups(ideas: Idea[]): Idea[] {
   });
 }
 
-/** Ideas a sticker count is shown for, by sticker (null = no sticker). */
+/** Cards that carry each sticker ('none' = cards without any). A card with two stickers counts for both. */
 export function countStickers(ideas: Idea[]): Record<Sticker | 'none', number> {
-  const counts = { hook: 0, must: 0, highlight: 0, none: 0 };
-  for (const idea of ideas) counts[idea.sticker ?? 'none'] += 1;
+  const counts = Object.fromEntries([...STICKERS, 'none'].map((s) => [s, 0])) as Record<Sticker | 'none', number>;
+  for (const idea of ideas) {
+    if (idea.stickers.length === 0) counts.none += 1;
+    for (const s of idea.stickers) counts[s] += 1;
+  }
   return counts;
+}
+
+/** Brings a card saved by an older version (single `sticker`) up to date. */
+function normalizeIdea(idea: Idea & { sticker?: Sticker | null }): Idea {
+  if (Array.isArray(idea.stickers)) return idea;
+  const { sticker, ...rest } = idea;
+  return { ...rest, stickers: sticker ? [sticker] : [] };
 }

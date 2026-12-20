@@ -174,10 +174,25 @@
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   }
 
-  .btag {
+  /* A card's stickers: stacked in the top-right of a picture, in a row on a quote. */
+  .btags {
     position: absolute;
     top: 8px;
     right: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .btags--static {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .btag {
     height: 22px;
     padding: 0 8px;
     border-radius: 11px;
@@ -185,11 +200,7 @@
     align-items: center;
     font: 600 9px var(--font-mono);
     letter-spacing: 0.05em;
-  }
-
-  .btag--static {
-    position: static;
-    display: inline-flex;
+    white-space: nowrap;
   }
 
   .bcard__play {
@@ -258,7 +269,7 @@
     overflow-wrap: anywhere;
   }
 
-  .bcard--quote .btag--static + .bcard__quote {
+  .bcard--quote .btags--static + .bcard__quote {
     margin-top: 8px;
   }
 
@@ -653,7 +664,7 @@
 
   .drawer__tray {
     position: relative;
-    height: 112px;
+    height: 148px;
     border-radius: 20px;
     background-color: #f6f6f3;
     background-image: radial-gradient(var(--border) 1px, transparent 1px);
@@ -666,18 +677,6 @@
     bottom: 12px;
     font-size: 11px;
     color: var(--muted);
-  }
-
-  .drawer__c--hook {
-    color: var(--hook-ink);
-  }
-
-  .drawer__c--must {
-    color: var(--must-ink);
-  }
-
-  .drawer__c--highlight {
-    color: var(--highlight-ink);
   }
 }
 
@@ -714,6 +713,26 @@
 .stk--highlight {
   background: var(--highlight-bg);
   color: var(--highlight-ink);
+}
+
+.stk--cta {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.stk--angle {
+  background: var(--angle-bg);
+  color: var(--angle-ink);
+}
+
+.stk--music {
+  background: var(--music-bg);
+  color: var(--music-ink);
+}
+
+.stk--broll {
+  background: var(--broll-bg);
+  color: var(--broll-ink);
 }
 
 .stk--armed {

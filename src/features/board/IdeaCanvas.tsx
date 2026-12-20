@@ -9,9 +9,9 @@ import {
 } from 'react';
 import { newId } from '../../lib/id';
 import { useStore } from '../../store/store';
-import type { CardPos, Idea } from '../../store/types';
+import { sortStickers, type CardPos, type Idea } from '../../store/types';
 import { BoardCard } from './BoardCard';
-import { groupLabel, groupSticker } from './group';
+import { groupLabel, groupSticker, sharedStickers } from './group';
 import { CANVAS_TOP, WORLD, estimateSize, placeIdeas } from './layout';
 
 interface IdeaCanvasProps {
@@ -231,18 +231,19 @@ export function IdeaCanvas({ ideas, initial, dropTargetId, onTap, onTapGroup, on
   };
 
   /**
-   * Stack `from` onto `to`: into its pile, or a new one. The dropped cards go on top,
-   * and those without a sticker take the one the pile shares (a plain card dropped on HOOK becomes HOOK).
+   * Stack `from` onto `to`: into its pile, or a new one. The dropped cards go on top and take
+   * the stickers the pile shares, next to their own (a card dropped on HOOK gets HOOK too).
    */
   const merge = (from: Unit, to: Unit) => {
     const groupId = to.group ?? newId();
     const ids = [...(to.group ? [] : [to.top.id]), ...from.members.map((m) => m.id)];
     const pos = to.top.pos ?? from.top.pos!;
-    const sticker = groupSticker(to.members);
+    const shared = sharedStickers(to.members);
     const dropped = from.members.map((m) => {
-      if (!sticker || m.sticker) return m;
-      updateIdea(m.id, { sticker });
-      return { ...m, sticker };
+      if (shared.every((s) => m.stickers.includes(s))) return m;
+      const stickers = sortStickers([...m.stickers, ...shared]);
+      updateIdea(m.id, { stickers });
+      return { ...m, stickers };
     });
     groupIdeas(ids, groupId, pos);
     bringToFront(`g:${groupId}`);

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { domainOf } from '../../lib/url';
-import type { Idea, Sticker } from '../../store/types';
+import { STICKERS, type Idea, type Sticker } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
 import { BoardCard } from './BoardCard';
 
@@ -23,7 +23,8 @@ const kinds: { id: KindFilter; label: string }[] = [
   { id: 'text', label: 'ข้อความ' },
 ];
 
-const stickerOrder: Sticker[] = ['must', 'hook', 'highlight'];
+// MUST first, as in the design; the rest in brief order.
+const stickerOrder: Sticker[] = ['must', ...STICKERS.filter((s) => s !== 'must')];
 
 // A slight, steady tilt keeps the tidy grid feeling like the same scrapbook.
 const tilts = [-2, 2, 1.5, -2];
@@ -51,12 +52,13 @@ export function TidyView({ ideas, initial, bottomSpace, dropTargetId, onTap, hid
   const [sticker, setSticker] = useState<StickerFilter>(null);
 
   const kindCount = (k: Kind) => ideas.filter((i) => kindOf(i) === k).length;
-  const stickerCount = (s: Sticker | 'none') =>
-    ideas.filter((i) => (s === 'none' ? !i.sticker : i.sticker === s)).length;
+  const hasSticker = (i: Idea, s: Sticker | 'none') =>
+    s === 'none' ? i.stickers.length === 0 : i.stickers.includes(s);
+  const stickerCount = (s: Sticker | 'none') => ideas.filter((i) => hasSticker(i, s)).length;
 
   const shown = ideas
     .filter((i) => kind === 'all' || kindOf(i) === kind)
-    .filter((i) => !sticker || (sticker === 'none' ? !i.sticker : i.sticker === sticker))
+    .filter((i) => !sticker || hasSticker(i, sticker))
     .sort((a, b) => (a.pos?.y ?? 0) - (b.pos?.y ?? 0) || (a.pos?.x ?? 0) - (b.pos?.x ?? 0));
   const hidden = ideas.length - shown.length;
   const filtered = kind !== 'all' || sticker !== null;

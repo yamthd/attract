@@ -1,4 +1,4 @@
-import { STICKERS, type ShotTag, type Sticker } from '../store/types';
+import { STICKERS, sortStickers, type ShotTag, type Sticker } from '../store/types';
 import { stickerLabel } from './stickers';
 
 /** Small sticker badge (HOOK / MUST / HIGHLIGHT / KIT). */
@@ -9,11 +9,11 @@ export function StickerTag({ tag, className }: { tag: ShotTag; className?: strin
 }
 
 interface StickerPickerProps {
-  value: Sticker | null;
-  onChange: (value: Sticker | null) => void;
+  value: Sticker[];
+  onChange: (value: Sticker[]) => void;
 }
 
-/** Choose one sticker or none. Tapping the chosen one clears it. */
+/** Choose any number of stickers. Tapping a chosen one takes it off. */
 export function StickerPicker({ value, onChange }: StickerPickerProps) {
   return (
     <div className="sticker-picker" role="group" aria-label="สติกเกอร์">
@@ -22,8 +22,8 @@ export function StickerPicker({ value, onChange }: StickerPickerProps) {
           key={s}
           type="button"
           className={`sticker-chip sticker-chip--${s}`}
-          aria-pressed={value === s}
-          onClick={() => onChange(value === s ? null : s)}
+          aria-pressed={value.includes(s)}
+          onClick={() => onChange(value.includes(s) ? value.filter((v) => v !== s) : sortStickers([...value, s]))}
         >
           {stickerLabel[s]}
         </button>

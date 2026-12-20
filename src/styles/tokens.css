@@ -45,6 +45,14 @@
   --must-bg: #dce5ff;
   --highlight-ink: #6b5200;
   --highlight-bg: #fff1b8;
+  --cta-ink: #4a5410;
+  --cta-bg: #ebf7b0;
+  --angle-ink: #1f5b45;
+  --angle-bg: #d6f0e4;
+  --music-ink: #5b2ea3;
+  --music-bg: #ebe0ff;
+  --broll-ink: #4d4a40;
+  --broll-bg: #e9e5da;
 
   /* Elevation */
   --shadow-card: 0 8px 24px rgba(30, 30, 20, 0.06);

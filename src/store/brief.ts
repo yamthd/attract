@@ -1,6 +1,15 @@
 import { newId } from '../lib/id';
 import { domainOf } from '../lib/url';
-import type { Brief, CheckItem, Idea, Preset, Shot, ShotTag, Sticker } from './types';
+import {
+  STICKERS,
+  primarySticker,
+  type Brief,
+  type CheckItem,
+  type Idea,
+  type Preset,
+  type Shot,
+  type ShotTag,
+} from './types';
 
 export interface BriefSource {
   projectId: string;
@@ -20,7 +29,11 @@ export function ideaLabel(idea: Idea, max = 60): string {
   return 'ไอเดีย';
 }
 
-const order: Record<Sticker | 'none', number> = { hook: 0, must: 1, highlight: 2, none: 3 };
+/** Where a card sorts in the brief: by its first sticker in brief order, cards without one last. */
+const rank = (idea: Idea) => {
+  const s = primarySticker(idea.stickers);
+  return s ? STICKERS.indexOf(s) : STICKERS.length;
+};
 
 function shot(title: string, tag: ShotTag | null, ideaId: string | null, duration = ''): Shot {
   return { id: newId(), title, tag, ideaId, duration };
@@ -32,22 +45,22 @@ export function buildBrief(source: BriefSource, data: { ideas: Idea[]; presets: 
   const ideas = source.ideaIds
     .map((id) => byId.get(id))
     .filter((i): i is Idea => Boolean(i))
-    .sort((a, b) => order[a.sticker ?? 'none'] - order[b.sticker ?? 'none']);
+    .sort((a, b) => rank(a) - rank(b));
   const preset = data.presets.find((p) => p.id === source.presetId) ?? null;
 
-  const hooks = ideas.filter((i) => i.sticker === 'hook');
+  const hooks = ideas.filter((i) => i.stickers.includes('hook'));
   const shots: Shot[] = [];
   if (preset?.intro.trim()) shots.push(shot(preset.intro.trim(), 'kit', null, '0–2 วิ'));
   if (hooks[0]) shots.push(shot(ideaLabel(hooks[0]), 'hook', hooks[0].id, '2–5 วิ'));
   for (const idea of ideas) {
-    if (idea.sticker === 'hook') continue;
-    shots.push(shot(ideaLabel(idea), idea.sticker, idea.id));
+    if (idea.stickers.includes('hook')) continue;
+    shots.push(shot(ideaLabel(idea), primarySticker(idea.stickers), idea.id));
   }
   const outro = [preset?.outro.trim(), preset?.cta.trim()].filter(Boolean).join(' + ');
   if (outro) shots.push(shot(outro, 'kit', null));
 
   const checklist: CheckItem[] = ideas
-    .filter((i) => i.sticker === 'must')
+    .filter((i) => i.stickers.includes('must'))
     .map((i) => ({ id: newId(), text: ideaLabel(i, 80), done: false }));
 
   const caption = [preset?.cta.trim(), preset?.hashtags.trim()].filter(Boolean).join('\n');

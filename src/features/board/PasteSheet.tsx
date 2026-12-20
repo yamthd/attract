@@ -8,7 +8,7 @@ import { StickerPicker } from '../../ui/Sticker';
 interface PasteSheetProps {
   url: string | null;
   boardName: string;
-  onSave: (url: string, sticker: Sticker | null) => void;
+  onSave: (url: string, stickers: Sticker[]) => void;
   onClose: () => void;
 }
 
@@ -18,15 +18,15 @@ export function PasteSheet({ url, boardName, onSave, onClose }: PasteSheetProps)
 }
 
 function PasteForm({ url, boardName, onSave, onClose }: PasteSheetProps & { url: string }) {
-  const [sticker, setSticker] = useState<Sticker | null>(null);
+  const [stickers, setStickers] = useState<Sticker[]>([]);
   return (
     <Sheet open onClose={onClose} eyebrow={`วางลงบอร์ด ${boardName}`} title="เก็บลิงก์นี้แบบไหน?">
       <p className="mono muted paste__url">{domainOf(url)}</p>
       <div className="field">
         <span className="label">แปะสติกเกอร์เลยไหม</span>
-        <StickerPicker value={sticker} onChange={setSticker} />
+        <StickerPicker value={stickers} onChange={setStickers} />
       </div>
-      <button type="button" className="paste-opt paste-opt--dark" onClick={() => onSave(url, sticker)}>
+      <button type="button" className="paste-opt paste-opt--dark" onClick={() => onSave(url, stickers)}>
         <span className="paste-opt__icon">
           <Icon name="link" size={18} strokeWidth={2} />
         </span>

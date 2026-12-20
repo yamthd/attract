@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { countStickers, useStore } from '../../store/store';
 import { ideaLabel } from '../../store/brief';
-import { STICKERS, type Sticker } from '../../store/types';
+import { STICKERS, primarySticker, type Sticker } from '../../store/types';
 import { Button } from '../../ui/Button';
 import { Field, TextInput } from '../../ui/Field';
 import { Sheet } from '../../ui/Sheet';
 import { StickerTag } from '../../ui/Sticker';
-import { stickerMeaning } from '../../ui/stickers';
+import { stickerMeaning, stickerShort } from '../../ui/stickers';
 
 interface BriefSetupSheetProps {
   open: boolean;
@@ -16,6 +16,9 @@ interface BriefSetupSheetProps {
   /** EP board to brief; null = the whole project. */
   boardId: string | null;
 }
+
+/** Storyboard order: by first sticker (cards without one sit with the highlights, as before). */
+const rankOf = (idea: { stickers: Sticker[] }) => STICKERS.indexOf(primarySticker(idea.stickers) ?? 'highlight');
 
 /** R1 · ทำบรีฟ: choose which stickered ideas go in and which preset to start from. */
 export function BriefSetupSheet(props: BriefSetupSheetProps) {
@@ -39,14 +42,17 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
     [allIdeas, projectId, boardId],
   );
   const counts = countStickers(ideas);
-  const [groups, setGroups] = useState<Record<Sticker, boolean>>({ hook: true, must: true, highlight: true });
+  // Every sticker starts ticked; one unticked leaves out the cards that only have unticked stickers.
+  const [off, setOff] = useState<Set<Sticker>>(new Set());
   const [untagged, setUntagged] = useState<Set<string>>(new Set());
   const [presetId, setPresetId] = useState(project?.presetId ?? '');
   const [title, setTitle] = useState(board?.name ?? project?.name ?? '');
 
   if (!project) return null;
 
-  const chosen = ideas.filter((i) => (i.sticker ? groups[i.sticker] : untagged.has(i.id)));
+  const chosen = ideas.filter((i) =>
+    i.stickers.length ? i.stickers.some((s) => !off.has(s)) : untagged.has(i.id),
+  );
   const preset = presets.find((p) => p.id === presetId);
 
   const create = () => {
@@ -97,13 +103,18 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
       )}
 
       <div className="card setup-list">
-        {STICKERS.map((s) => (
+        {STICKERS.filter((s) => counts[s] > 0 || s === 'hook' || s === 'must' || s === 'highlight').map((s) => (
           <label key={s} className="setup-row">
             <input
               type="checkbox"
-              checked={groups[s]}
+              checked={!off.has(s)}
               disabled={counts[s] === 0}
-              onChange={(e) => setGroups({ ...groups, [s]: e.target.checked })}
+              onChange={(e) => {
+                const next = new Set(off);
+                if (e.target.checked) next.delete(s);
+                else next.add(s);
+                setOff(next);
+              }}
             />
             <StickerTag tag={s} />
             <span className="setup-row__text">{stickerMeaning[s]}</span>
@@ -111,7 +122,7 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
           </label>
         ))}
         {ideas
-          .filter((i) => !i.sticker)
+          .filter((i) => i.stickers.length === 0)
           .map((idea) => (
             <label key={idea.id} className="setup-row">
               <input
@@ -177,15 +188,15 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
           {preset?.intro && <span className="storyboard-preview__cell tag--kit">INTRO</span>}
           {chosen
             .slice()
-            .sort(
-              (a, b) =>
-                STICKERS.indexOf(a.sticker ?? 'highlight') - STICKERS.indexOf(b.sticker ?? 'highlight'),
-            )
-            .map((i) => (
-              <span key={i.id} className={`storyboard-preview__cell tag--${i.sticker ?? 'none'}`}>
-                {i.sticker === 'highlight' ? 'HIGH' : (i.sticker?.toUpperCase() ?? '—')}
-              </span>
-            ))}
+            .sort((a, b) => rankOf(a) - rankOf(b))
+            .map((i) => {
+              const s = primarySticker(i.stickers);
+              return (
+                <span key={i.id} className={`storyboard-preview__cell tag--${s ?? 'none'}`}>
+                  {s ? stickerShort[s] : '—'}
+                </span>
+              );
+            })}
           {(preset?.outro || preset?.cta) && <span className="storyboard-preview__cell tag--kit">OUTRO</span>}
           {!preset?.intro && chosen.length === 0 && !preset?.outro && <span className="muted">ยังไม่มีช็อต</span>}
         </div>

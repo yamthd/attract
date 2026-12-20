@@ -1,10 +1,15 @@
-import type { Idea, Sticker } from '../../store/types';
+import { STICKERS, type Idea, type Sticker } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
 
-/** The sticker every card in a pile shares, or null when they differ (or have none). */
+/** Stickers every card in a pile has, in brief order. */
+export function sharedStickers(members: Idea[]): Sticker[] {
+  if (members.length === 0) return [];
+  return STICKERS.filter((s) => members.every((m) => m.stickers.includes(s)));
+}
+
+/** The sticker a pile is named after: the first one all its cards share, or null. */
 export function groupSticker(members: Idea[]): Sticker | null {
-  const first = members[0]?.sticker ?? null;
-  return first && members.every((m) => m.sticker === first) ? first : null;
+  return sharedStickers(members)[0] ?? null;
 }
 
 /** "HOOK" for a pile of hooks, "กลุ่ม" for a mixed one. */

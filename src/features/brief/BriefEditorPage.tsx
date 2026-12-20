@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { newId } from '../../lib/id';
 import { ideaLabel } from '../../store/brief';
 import { useStore } from '../../store/store';
-import type { Brief, ShotTag } from '../../store/types';
+import { STICKERS, primarySticker, type Brief, type ShotTag } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
 import { TextArea, TextInput } from '../../ui/Field';
 import { Icon } from '../../ui/Icon';
@@ -13,7 +13,7 @@ import { stickerLabel } from '../../ui/stickers';
 import { TopBar } from '../../ui/TopBar';
 import './brief.css';
 
-const tagOrder: (ShotTag | null)[] = [null, 'hook', 'must', 'highlight', 'kit'];
+const tagOrder: (ShotTag | null)[] = [null, ...STICKERS, 'kit'];
 
 /** R2 · บรีฟ / storyboard: everything about one clip, edited in place and saved as you type. */
 export function BriefEditorPage() {
@@ -44,7 +44,7 @@ export function BriefEditorPage() {
 
   const update = (patch: Partial<Brief>) => updateBrief(brief.id, patch);
   const backTo = board ? `/studio/${project.id}/board/${board.id}` : `/studio/${project.id}?tab=briefs`;
-  const hookIdeas = scopeIdeas.filter((i) => i.sticker === 'hook');
+  const hookIdeas = scopeIdeas.filter((i) => i.stickers.includes('hook'));
   const hookOptions = hookIdeas.map((i) => ideaLabel(i, 140));
   const usedIdeas = new Set(brief.shots.map((s) => s.ideaId));
   const unusedIdeas = scopeIdeas.filter((i) => !usedIdeas.has(i.id));
@@ -275,7 +275,7 @@ export function BriefEditorPage() {
                             id: newId(),
                             title: ideaLabel(idea),
                             duration: '',
-                            tag: idea.sticker,
+                            tag: primarySticker(idea.stickers),
                             ideaId: idea.id,
                           },
                         ],
@@ -284,7 +284,9 @@ export function BriefEditorPage() {
                   >
                     {idea.image ? <img src={idea.image} alt="" /> : <span className="pull-list__dot" />}
                     <span>{ideaLabel(idea, 50)}</span>
-                    {idea.sticker && <StickerTag tag={idea.sticker} />}
+                    {idea.stickers.map((s) => (
+                      <StickerTag key={s} tag={s} />
+                    ))}
                     <Icon name="plus" size={16} />
                   </button>
                 </li>

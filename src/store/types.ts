@@ -1,7 +1,18 @@
-/** Sticker categories. Each becomes a section of the brief. */
-export type Sticker = 'hook' | 'must' | 'highlight';
+/** Sticker categories. Each becomes a section or shot tag of the brief. */
+export type Sticker = 'hook' | 'must' | 'highlight' | 'cta' | 'angle' | 'music' | 'broll';
 
-export const STICKERS: Sticker[] = ['hook', 'must', 'highlight'];
+/** Every sticker, in brief order (also the order a card's stickers are shown in). */
+export const STICKERS: Sticker[] = ['hook', 'must', 'highlight', 'cta', 'angle', 'music', 'broll'];
+
+/** A card's stickers in brief order, without repeats. */
+export function sortStickers(stickers: readonly Sticker[]): Sticker[] {
+  return STICKERS.filter((s) => stickers.includes(s));
+}
+
+/** The sticker that decides where a card goes in the brief (first in brief order). */
+export function primarySticker(stickers: readonly Sticker[]): Sticker | null {
+  return sortStickers(stickers)[0] ?? null;
+}
 
 /** A series has EP boards; a single clip keeps its ideas in one place. */
 export type ProjectKind = 'series' | 'single';
@@ -37,7 +48,8 @@ export interface Idea {
   url?: string;
   /** Downscaled JPEG data URL. */
   image?: string;
-  sticker: Sticker | null;
+  /** Stickers on the card, in brief order (none = empty). */
+  stickers: Sticker[];
   /** Where the card is pinned on its board canvas (px, degrees). Unset = not placed yet. */
   pos?: CardPos;
   /** Pile on the board this card is stacked in. */

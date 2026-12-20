@@ -1,11 +1,17 @@
 import { useRef, type PointerEvent } from 'react';
 import { STICKERS, type Sticker } from '../../store/types';
 import { Icon } from '../../ui/Icon';
+import { stickerShort } from '../../ui/stickers';
 
+// Scattered over two rows of the tray, as if dropped there by hand.
 const pieces: Record<Sticker, { text: string; left: number; top: number; r: number }> = {
   hook: { text: 'HOOK', left: 12, top: 14, r: -6 },
   highlight: { text: 'HIGHLIGHT', left: 112, top: 12, r: 4 },
   must: { text: 'MUST HAVE', left: 232, top: 16, r: -3 },
+  cta: { text: 'CTA', left: 16, top: 64, r: 4 },
+  angle: { text: 'ANGLE', left: 88, top: 62, r: -4 },
+  music: { text: 'MUSIC', left: 178, top: 66, r: 5 },
+  broll: { text: 'B-ROLL', left: 266, top: 62, r: -3 },
 };
 
 interface StickerDrawerProps {
@@ -109,9 +115,16 @@ export function StickerDrawer({
         </div>
         <div className="drawer__foot">
           <span className="muted drawer__counts">
-            ในบอร์ดนี้ · <b className="drawer__c--hook">HOOK {counts.hook}</b> ·{' '}
-            <b className="drawer__c--must">MUST {counts.must}</b> ·{' '}
-            <b className="drawer__c--highlight">HIGH {counts.highlight}</b>
+            ในบอร์ดนี้
+            {STICKERS.filter((s) => counts[s] > 0).map((s) => (
+              <span key={s}>
+                {' · '}
+                <b style={{ color: `var(--${s}-ink)` }}>
+                  {stickerShort[s]} {counts[s]}
+                </b>
+              </span>
+            ))}
+            {STICKERS.every((s) => counts[s] === 0) && ' · ยังไม่มีสติกเกอร์'}
           </span>
         </div>
       </div>

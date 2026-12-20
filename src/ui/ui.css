@@ -252,6 +252,26 @@
     color: var(--highlight-ink);
   }
 
+  .tag--cta {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+  }
+
+  .tag--angle {
+    background: var(--angle-bg);
+    color: var(--angle-ink);
+  }
+
+  .tag--music {
+    background: var(--music-bg);
+    color: var(--music-ink);
+  }
+
+  .tag--broll {
+    background: var(--broll-bg);
+    color: var(--broll-ink);
+  }
+
   .tag--kit {
     background: var(--ink);
     color: #fff;
@@ -285,6 +305,26 @@
   .sticker-chip--highlight {
     background: var(--highlight-bg);
     color: var(--highlight-ink);
+  }
+
+  .sticker-chip--cta {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+  }
+
+  .sticker-chip--angle {
+    background: var(--angle-bg);
+    color: var(--angle-ink);
+  }
+
+  .sticker-chip--music {
+    background: var(--music-bg);
+    color: var(--music-ink);
+  }
+
+  .sticker-chip--broll {
+    background: var(--broll-bg);
+    color: var(--broll-ink);
   }
 
   .sticker-chip[aria-pressed='true'] {
