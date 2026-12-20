@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useStore } from '../../store/store';
 import { Button } from '../../ui/Button';
 import { Field, TextArea } from '../../ui/Field';
@@ -17,14 +18,15 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
   const boards = useStore((s) => s.boards);
   const updateIdea = useStore((s) => s.updateIdea);
   const deleteIdea = useStore((s) => s.deleteIdea);
+  // Ask for a second tap instead of window.confirm, which the shared page blocks.
+  const [confirming, setConfirming] = useState(false);
 
   if (!idea) return null;
 
   const remove = () => {
-    if (window.confirm('ลบไอเดียนี้?')) {
-      deleteIdea(idea.id);
-      onClose();
-    }
+    if (!confirming) return setConfirming(true);
+    deleteIdea(idea.id);
+    onClose();
   };
 
   return (
@@ -36,7 +38,7 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
       footer={
         <>
           <Button variant="danger" icon="trash" onClick={remove}>
-            ลบ
+            {confirming ? 'แตะอีกครั้งเพื่อลบ' : 'ลบ'}
           </Button>
           <Button onClick={onClose}>เสร็จ</Button>
         </>
