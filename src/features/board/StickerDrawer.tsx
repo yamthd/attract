@@ -41,7 +41,11 @@ export function StickerDrawer({
             key={s}
             type="button"
             className={`stk stk--${s} ${armed === s ? 'stk--armed' : ''}`}
-            style={{ left: pieces[s].left, top: pieces[s].top, transform: `rotate(${pieces[s].r}deg)` }}
+            style={{
+              left: pieces[s].left,
+              top: pieces[s].top,
+              transform: `rotate(${pieces[s].r}deg)`,
+            }}
             aria-pressed={armed === s}
             aria-label={`สติกเกอร์ ${pieces[s].text} (ลากไปวางบนการ์ด หรือแตะแล้วแตะการ์ด)`}
             onPointerDown={(e) => onDragStart(s, e)}
@@ -55,7 +59,7 @@ export function StickerDrawer({
             {pieces[s].text}
           </button>
         ))}
-        <span className="drawer__hint">ปล่อยบนการ์ด = แปะชิ้นนั้น · แปะซ้ำ = เอาออก</span>
+        <span className="drawer__hint">ปล่อยบนการ์ด = แปะชิ้นนั้น · บนกรอบกลุ่ม = ทั้งกลุ่ม · แปะซ้ำ = เอาออก</span>
       </div>
       <div className="drawer__foot">
         <span className="muted drawer__counts">

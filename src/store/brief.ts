@@ -1,6 +1,7 @@
 import { newId } from '../lib/id';
 import { domainOf } from '../lib/url';
-import type { Brief, CheckItem, Idea, Preset, Shot, ShotTag, Sticker } from './types';
+import { primarySticker, stickersByIdea } from './groups';
+import type { Brief, CheckItem, Group, Idea, Preset, Shot, ShotTag, Sticker } from './types';
 
 export interface BriefSource {
   projectId: string;
@@ -26,28 +27,37 @@ function shot(title: string, tag: ShotTag | null, ideaId: string | null, duratio
   return { id: newId(), title, tag, ideaId, duration };
 }
 
-/** Turns stickered ideas and a preset into a first draft of a brief. */
-export function buildBrief(source: BriefSource, data: { ideas: Idea[]; presets: Preset[] }): Brief {
+/**
+ * Turns stickered ideas and a preset into a first draft of a brief. A card in a
+ * group counts as having every sticker of its group (H6).
+ */
+export function buildBrief(
+  source: BriefSource,
+  data: { ideas: Idea[]; presets: Preset[]; groups?: Group[] },
+): Brief {
   const byId = new Map(data.ideas.map((i) => [i.id, i]));
+  const stickers = stickersByIdea(data.ideas, data.groups ?? []);
+  const has = (idea: Idea, s: Sticker) => stickers.get(idea.id)?.includes(s) ?? false;
+  const tagOf = (idea: Idea) => primarySticker(idea, stickers);
   const ideas = source.ideaIds
     .map((id) => byId.get(id))
     .filter((i): i is Idea => Boolean(i))
-    .sort((a, b) => order[a.sticker ?? 'none'] - order[b.sticker ?? 'none']);
+    .sort((a, b) => order[tagOf(a) ?? 'none'] - order[tagOf(b) ?? 'none']);
   const preset = data.presets.find((p) => p.id === source.presetId) ?? null;
 
-  const hooks = ideas.filter((i) => i.sticker === 'hook');
+  const hooks = ideas.filter((i) => has(i, 'hook'));
   const shots: Shot[] = [];
   if (preset?.intro.trim()) shots.push(shot(preset.intro.trim(), 'kit', null, '0–2 วิ'));
   if (hooks[0]) shots.push(shot(ideaLabel(hooks[0]), 'hook', hooks[0].id, '2–5 วิ'));
   for (const idea of ideas) {
-    if (idea.sticker === 'hook') continue;
-    shots.push(shot(ideaLabel(idea), idea.sticker, idea.id));
+    if (idea === hooks[0]) continue;
+    shots.push(shot(ideaLabel(idea), tagOf(idea), idea.id));
   }
   const outro = [preset?.outro.trim(), preset?.cta.trim()].filter(Boolean).join(' + ');
   if (outro) shots.push(shot(outro, 'kit', null));
 
   const checklist: CheckItem[] = ideas
-    .filter((i) => i.sticker === 'must')
+    .filter((i) => has(i, 'must'))
     .map((i) => ({ id: newId(), text: ideaLabel(i, 80), done: false }));
 
   const caption = [preset?.cta.trim(), preset?.hashtags.trim()].filter(Boolean).join('\n');

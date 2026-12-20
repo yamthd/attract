@@ -37,9 +37,25 @@ export interface Idea {
   url?: string;
   /** Downscaled JPEG data URL. */
   image?: string;
+  /** The card's own sticker. In a group it counts for the whole group (see `groupStickers`). */
   sticker: Sticker | null;
+  /** Group on its board (H6). Unset = loose card. */
+  groupId?: string;
   /** Where the card is pinned on its board canvas (px, degrees). Unset = not placed yet. */
   pos?: CardPos;
+  createdAt: number;
+}
+
+/**
+ * Cards dragged together on a board (H6). Its stickers are the frame's own plus
+ * every member's, and they count for every member.
+ */
+export interface Group {
+  id: string;
+  /** Stickers put on the group frame itself. */
+  stickers: Sticker[];
+  /** Folded into a stack of cards. */
+  collapsed: boolean;
   createdAt: number;
 }
 

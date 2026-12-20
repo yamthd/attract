@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { countStickers, useStore } from '../../store/store';
 import { ideaLabel } from '../../store/brief';
+import { primarySticker, stickersByIdea } from '../../store/groups';
 import { STICKERS, type Sticker } from '../../store/types';
 import { Button } from '../../ui/Button';
 import { Field, TextInput } from '../../ui/Field';
@@ -26,6 +27,7 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
   const project = useStore((s) => s.projects.find((p) => p.id === projectId));
   const allBoards = useStore((s) => s.boards);
   const allIdeas = useStore((s) => s.ideas);
+  const allGroups = useStore((s) => s.groups);
   const presets = useStore((s) => s.presets);
   const createBrief = useStore((s) => s.createBrief);
   const navigate = useNavigate();
@@ -38,15 +40,25 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
       allIdeas.filter((i) => i.projectId === projectId && (boardId ? i.boardId === boardId : true)).reverse(), // oldest first, the order they were collected
     [allIdeas, projectId, boardId],
   );
-  const counts = countStickers(ideas);
-  const [groups, setGroups] = useState<Record<Sticker, boolean>>({ hook: true, must: true, highlight: true });
+  const counts = countStickers(ideas, allGroups);
+  // A card in a group has every sticker of its group (H6).
+  const stickers = useMemo(() => stickersByIdea(ideas, allGroups), [ideas, allGroups]);
+  const tagsOf = (id: string) => stickers.get(id) ?? [];
+  const [groups, setGroups] = useState<Record<Sticker, boolean>>({
+    hook: true,
+    must: true,
+    highlight: true,
+  });
   const [untagged, setUntagged] = useState<Set<string>>(new Set());
   const [presetId, setPresetId] = useState(project?.presetId ?? '');
   const [title, setTitle] = useState(board?.name ?? project?.name ?? '');
 
   if (!project) return null;
 
-  const chosen = ideas.filter((i) => (i.sticker ? groups[i.sticker] : untagged.has(i.id)));
+  const chosen = ideas.filter((i) =>
+    tagsOf(i.id).length ? tagsOf(i.id).some((s) => groups[s]) : untagged.has(i.id),
+  );
+  const tagOf = (i: (typeof ideas)[number]) => primarySticker(i, stickers);
   const preset = presets.find((p) => p.id === presetId);
 
   const create = () => {
@@ -111,7 +123,7 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
           </label>
         ))}
         {ideas
-          .filter((i) => !i.sticker)
+          .filter((i) => tagsOf(i.id).length === 0)
           .map((idea) => (
             <label key={idea.id} className="setup-row">
               <input
@@ -178,14 +190,16 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
           {chosen
             .slice()
             .sort(
-              (a, b) =>
-                STICKERS.indexOf(a.sticker ?? 'highlight') - STICKERS.indexOf(b.sticker ?? 'highlight'),
+              (a, b) => STICKERS.indexOf(tagOf(a) ?? 'highlight') - STICKERS.indexOf(tagOf(b) ?? 'highlight'),
             )
-            .map((i) => (
-              <span key={i.id} className={`storyboard-preview__cell tag--${i.sticker ?? 'none'}`}>
-                {i.sticker === 'highlight' ? 'HIGH' : (i.sticker?.toUpperCase() ?? '—')}
-              </span>
-            ))}
+            .map((i) => {
+              const tag = tagOf(i);
+              return (
+                <span key={i.id} className={`storyboard-preview__cell tag--${tag ?? 'none'}`}>
+                  {tag === 'highlight' ? 'HIGH' : (tag?.toUpperCase() ?? '—')}
+                </span>
+              );
+            })}
           {(preset?.outro || preset?.cta) && <span className="storyboard-preview__cell tag--kit">OUTRO</span>}
           {!preset?.intro && chosen.length === 0 && !preset?.outro && <span className="muted">ยังไม่มีช็อต</span>}
         </div>

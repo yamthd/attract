@@ -45,6 +45,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const board = useStore((s) => s.boards.find((b) => b.id === boardId));
   const allBoards = useStore((s) => s.boards);
   const allIdeas = useStore((s) => s.ideas);
+  const groups = useStore((s) => s.groups);
   const name = useStore((s) => s.profile.name);
   const brief = useStore((s) => (boardId ? s.briefs.find((b) => b.boardId === boardId) : undefined));
   const updateIdea = useStore((s) => s.updateIdea);
@@ -52,6 +53,10 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const addBoard = useStore((s) => s.addBoard);
   const renameBoard = useStore((s) => s.renameBoard);
   const deleteBoard = useStore((s) => s.deleteBoard);
+  const toggleGroupSticker = useStore((s) => s.toggleGroupSticker);
+  const setGroupCollapsed = useStore((s) => s.setGroupCollapsed);
+  const ungroup = useStore((s) => s.ungroup);
+  const restoreGroups = useStore((s) => s.restoreGroups);
 
   const ideas = useMemo(
     () =>
@@ -72,6 +77,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const [armed, setArmed] = useState<Sticker | null>(null);
   const [ghost, setGhost] = useState<{ sticker: Sticker; x: number; y: number } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [dropGroup, setDropGroup] = useState<string | null>(null);
+  const [groupMenu, setGroupMenu] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [switcher, setSwitcher] = useState(false);
   const [rename, setRename] = useState(false);
@@ -89,7 +96,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const back = inbox ? '/studio' : `/studio/${projectId}`;
   const destination = inbox ? '' : boardId ? `b:${boardId}` : `p:${projectId}`;
   const canBrief = Boolean(project && (board || !series));
-  const counts = countStickers(ideas);
+  const counts = countStickers(ideas, groups);
   const initial = name.trim().charAt(0) || 'ฉ';
 
   const applySticker = (idea: Idea, sticker: Sticker) => {
@@ -98,30 +105,53 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
     toast.show(off ? `เอา ${stickerLabel[sticker]} ออกแล้ว` : `แปะ ${stickerLabel[sticker]} แล้ว`);
   };
 
-  const onCardTap = (idea: Idea) => {
-    if (stickerMode && armed) applySticker(idea, armed);
-    else setOpenId(idea.id);
+  /** Stuck on (or peeled off) a group frame: counts for every card in it (H6). */
+  const applyGroupSticker = (groupId: string, sticker: Sticker) => {
+    const added = toggleGroupSticker(groupId, sticker);
+    toast.show(
+      added ? `แปะ ${stickerLabel[sticker]} ให้ทั้งกลุ่มแล้ว` : `เอา ${stickerLabel[sticker]} ออกจากทั้งกลุ่มแล้ว`,
+    );
   };
 
-  const cardAt = (x: number, y: number) =>
-    document
+  const onCardTap = (idea: Idea) => {
+    if (stickerMode && armed) {
+      if (idea.groupId) applyGroupSticker(idea.groupId, armed);
+      else applySticker(idea, armed);
+    } else setOpenId(idea.id);
+  };
+
+  const onGroupTap = (groupId: string) => {
+    if (!stickerMode || !armed) return false;
+    applyGroupSticker(groupId, armed);
+    return true;
+  };
+
+  /** Card or group under a point; a card in a group counts as its group. */
+  const dropAt = (x: number, y: number): { card: string | null; group: string | null } => {
+    const el = document
       .elementsFromPoint(x, y)
-      .map((el) => el.closest('[data-idea-id]'))
-      .find(Boolean)
-      ?.getAttribute('data-idea-id') ?? null;
+      .map((e) => e.closest('[data-idea-id], [data-group-id]'))
+      .find(Boolean);
+    const card = el?.getAttribute('data-idea-id') ?? null;
+    const group =
+      el?.getAttribute('data-group-id') ??
+      (card ? (useStore.getState().ideas.find((i) => i.id === card)?.groupId ?? null) : null);
+    return group ? { card: null, group } : { card, group: null };
+  };
 
   const startStickerDrag = (sticker: Sticker, e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
     const start = { x: e.clientX, y: e.clientY };
     let moved = false;
-    let target: string | null = null;
+    let target: { card: string | null; group: string | null } = { card: null, group: null };
     const move = (ev: PointerEvent) => {
       if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 6) return;
       moved = true;
-      target = cardAt(ev.clientX, ev.clientY);
+      target = dropAt(ev.clientX, ev.clientY);
       setGhost({ sticker, x: ev.clientX, y: ev.clientY });
-      setDropTarget(target);
+      setDropTarget(target.card);
+      setDropGroup(target.group);
     };
     const end = () => {
       window.removeEventListener('pointermove', move);
@@ -129,13 +159,15 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
       window.removeEventListener('pointercancel', end);
       setGhost(null);
       setDropTarget(null);
+      setDropGroup(null);
       if (!moved) {
         setArmed((a) => (a === sticker ? null : sticker));
         return;
       }
-      const idea = target ? useStore.getState().ideas.find((i) => i.id === target) : undefined;
+      if (target.group) return applyGroupSticker(target.group, sticker);
+      const idea = target.card ? useStore.getState().ideas.find((i) => i.id === target.card) : undefined;
       if (idea) applySticker(idea, sticker);
-      else toast.show('ปล่อยบนการ์ดเพื่อแปะ');
+      else toast.show('ปล่อยบนการ์ดหรือกรอบกลุ่มเพื่อแปะ');
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
@@ -196,6 +228,24 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   ];
 
   const otherBoards = boards.filter((b) => b.id !== boardId);
+  const undo = { label: 'เลิกทำ', onSelect: () => {} };
+  const groupMenuItems: MenuItem[] = groupMenu
+    ? [
+        {
+          label: 'หุบกลุ่ม',
+          icon: 'up',
+          onSelect: () => setGroupCollapsed(groupMenu, true),
+        },
+        {
+          label: 'เลิกจัดกลุ่ม',
+          icon: 'close',
+          onSelect: () => {
+            const before = ungroup(groupMenu);
+            toast.show('เลิกจัดกลุ่มแล้ว', { ...undo, onSelect: () => restoreGroups(before) });
+          },
+        },
+      ]
+    : [];
 
   return (
     <div className={`board-page ${stickerMode ? 'board-page--stickers' : ''}`}>
@@ -203,8 +253,15 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         ideas={ideas}
         initial={initial}
         bottomSpace={stickerMode ? 300 : 190}
+        groups={groups}
         dropTargetId={dropTarget}
+        dropGroupId={dropGroup}
         onTap={onCardTap}
+        onGroupTap={onGroupTap}
+        onGroupMenu={setGroupMenu}
+        onGroupChange={(message, before) =>
+          toast.show(message, { ...undo, onSelect: () => restoreGroups(before) })
+        }
         empty={
           <EmptyState
             icon="idea"
@@ -365,6 +422,12 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
         }}
       />
       <MenuSheet open={menu} title={title} items={menuItems} onClose={() => setMenu(false)} />
+      <MenuSheet
+        open={groupMenu !== null}
+        title="กลุ่ม"
+        items={groupMenuItems}
+        onClose={() => setGroupMenu(null)}
+      />
       {project && (
         <>
           <BoardSwitcherSheet

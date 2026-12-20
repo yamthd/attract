@@ -1,6 +1,6 @@
 import { forwardRef, type CSSProperties, type PointerEvent } from 'react';
 import { domainOf } from '../../lib/url';
-import type { Idea } from '../../store/types';
+import type { Idea, Sticker } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
 import { isPillNote } from './cardKind';
 import { SourceChip } from './SourceChip';
@@ -20,6 +20,10 @@ function linkTone(url: string): { bg: string; dark: boolean } {
 interface BoardCardProps {
   idea: Idea;
   initial: string;
+  /** Stickers the card counts as having (its group's, when grouped). */
+  stickers: Sticker[];
+  /** In a group: its stickers sit on the group frame, not on the card (H6b). */
+  inGroup?: boolean;
   style: CSSProperties;
   lifted?: boolean;
   dropTarget?: boolean;
@@ -38,7 +42,7 @@ const arrows: Record<string, [number, number]> = {
 
 /** One idea pinned on the board canvas (H1): video/link, picture, quote or note pill. */
 export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function BoardCard(
-  { idea, initial, style, lifted, dropTarget, onPointerDown, onActivate, onNudge },
+  { idea, initial, stickers, inGroup, style, lifted, dropTarget, onPointerDown, onActivate, onNudge },
   ref,
 ) {
   const label = idea.text.trim() || (idea.url ? domainOf(idea.url) : 'รูป');
@@ -48,7 +52,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
     'data-idea-id': idea.id,
     role: 'button',
     tabIndex: 0,
-    'aria-label': `${idea.sticker ? `${stickerLabel[idea.sticker]}: ` : ''}${label}`,
+    'aria-label': `${stickers.length ? `${stickers.map((s) => stickerLabel[s]).join(' + ')}: ` : ''}${label}${inGroup ? ' (ในกลุ่ม)' : ''}`,
     'aria-description': 'แตะเพื่อแก้ ลากหรือกดลูกศรเพื่อย้าย',
     onPointerDown,
     onKeyDown: (e: React.KeyboardEvent) => {
@@ -63,6 +67,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
     },
   };
   const state = [lifted && 'bcard--lifted', dropTarget && 'bcard--drop'].filter(Boolean).join(' ');
+  const tag = inGroup ? null : idea.sticker;
 
   if (isPillNote(idea)) {
     return (
@@ -81,9 +86,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   if (idea.type === 'note') {
     return (
       <div {...common} className={`bcard bcard--quote ${state}`}>
-        {idea.sticker && (
-          <span className={`btag btag--static tag--${idea.sticker}`}>{stickerLabel[idea.sticker]}</span>
-        )}
+        {tag && <span className={`btag btag--static tag--${tag}`}>{stickerLabel[tag]}</span>}
         <p className="bcard__quote">“{idea.text}”</p>
         <span className="bcard__mine">โน้ตของฉัน</span>
       </div>
@@ -103,7 +106,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
         {idea.text && (
           <span className={`bcard__cap ${onPhoto || tone.dark ? 'bcard__cap--light' : ''}`}>{idea.text}</span>
         )}
-        {idea.sticker && <span className={`btag tag--${idea.sticker}`}>{stickerLabel[idea.sticker]}</span>}
+        {tag && <span className={`btag tag--${tag}`}>{stickerLabel[tag]}</span>}
         {isVideo && (
           <span className="bcard__play" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#1B1B18">
