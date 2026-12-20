@@ -596,6 +596,34 @@
     pointer-events: none;
   }
 
+  .toast--act {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 6px 18px;
+    pointer-events: auto;
+    white-space: nowrap;
+  }
+
+  .toast__text {
+    margin-right: 6px;
+  }
+
+  .toast__act {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--lime);
+    font: 700 13px var(--font-sans);
+    cursor: pointer;
+  }
+
+  .toast__act:focus-visible {
+    outline: 2px solid var(--lime);
+  }
+
   /* ---------- Misc ---------- */
   .sr-only {
     position: absolute;

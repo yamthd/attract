@@ -126,7 +126,7 @@ export function HomePage() {
       <AddIdeaSheet
         open={addIdea}
         onClose={() => setAddIdea(false)}
-        onAdded={(n) => toast.show(`เก็บไอเดียแล้ว ${n} ชิ้น`)}
+        onAdded={(added) => toast.show(`เก็บไอเดียแล้ว ${added.length} ชิ้น`)}
       />
       <NewProjectSheet open={newProject} onClose={() => setNewProject(false)} />
       {toast.element}

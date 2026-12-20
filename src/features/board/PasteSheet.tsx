@@ -14,13 +14,18 @@ interface PasteSheetProps {
 
 /** H4 · วางลิงก์: keep the copied link as a card on this board, with a sticker if wanted. */
 export function PasteSheet({ url, boardName, onSave, onClose }: PasteSheetProps) {
-  return url ? <PasteForm url={url} boardName={boardName} onSave={onSave} onClose={onClose} /> : null;
+  return url ? (
+    <Sheet open onClose={onClose} eyebrow={`วางลงบอร์ด ${boardName}`} title="เก็บลิงก์นี้แบบไหน?">
+      <PasteChoice url={url} onSave={onSave} />
+    </Sheet>
+  ) : null;
 }
 
-function PasteForm({ url, boardName, onSave, onClose }: PasteSheetProps & { url: string }) {
+/** The body of "เก็บลิงก์นี้แบบไหน?": the link, stickers to put on it, and how to keep it. */
+export function PasteChoice({ url, onSave }: { url: string; onSave: (url: string, stickers: Sticker[]) => void }) {
   const [stickers, setStickers] = useState<Sticker[]>([]);
   return (
-    <Sheet open onClose={onClose} eyebrow={`วางลงบอร์ด ${boardName}`} title="เก็บลิงก์นี้แบบไหน?">
+    <>
       <p className="mono muted paste__url">{domainOf(url)}</p>
       <div className="field">
         <span className="label">แปะสติกเกอร์เลยไหม</span>
@@ -35,6 +40,6 @@ function PasteForm({ url, boardName, onSave, onClose }: PasteSheetProps & { url:
           <span>เก็บไว้ก่อน กดชิปต้นทางย้อนไปดูได้</span>
         </span>
       </button>
-    </Sheet>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useStore } from '../store/store';
+import { PasteTopBar } from './PasteTopBar';
 import { TabBar } from './TabBar';
 import './app.css';
 
@@ -18,6 +19,7 @@ export function AppShell() {
 
   return (
     <div className={`app ${showTabs ? 'app--tabs' : ''}`}>
+      {hydrated && <PasteTopBar />}
       {hydrated ? <Outlet /> : <p className="app__loading">กำลังเปิด…</p>}
       {showTabs && <TabBar />}
     </div>

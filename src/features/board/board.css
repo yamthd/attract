@@ -753,6 +753,21 @@
 
 .app {
   /* ---------- Paste (H4) & board switcher ---------- */
+  /* Just added: "ใหม่" tag on the card's corner. */
+  .bcard[data-fresh]::after {
+    content: 'ใหม่';
+    position: absolute;
+    top: -10px;
+    left: -6px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: var(--lime);
+    color: var(--ink);
+    font: 700 11px/1.3 var(--font-sans);
+    box-shadow: 0 2px 6px rgba(30, 30, 20, 0.18);
+    pointer-events: none;
+  }
+
   .paste__url {
     margin: -8px 0 0;
     font-size: 12px;

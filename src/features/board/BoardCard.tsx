@@ -1,8 +1,9 @@
-import { forwardRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { forwardRef, useContext, useState, type CSSProperties, type PointerEvent } from 'react';
 import { domainOf } from '../../lib/url';
 import { ideaPicture, type Idea } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
 import { isPillNote } from './cardKind';
+import { FreshContext } from './fresh';
 import { SourceChip } from './SourceChip';
 import { dropBrokenThumb } from './useLinkThumbnails';
 
@@ -47,6 +48,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   ref,
 ) {
   const [badPicture, setBadPicture] = useState<string | null>(null);
+  const fresh = useContext(FreshContext).has(idea.id);
   const label = idea.text.trim() || (idea.url ? domainOf(idea.url) : 'รูป');
   const common = decorative
     ? { ref, style, 'aria-hidden': true }
@@ -55,6 +57,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
         style,
         'data-idea-id': idea.id,
         'data-unit': unit,
+        'data-fresh': fresh || undefined,
         role: 'button',
         tabIndex: 0,
         'aria-label': `${idea.stickers.length ? `${idea.stickers.map((s) => stickerLabel[s]).join(', ')}: ` : ''}${label}`,

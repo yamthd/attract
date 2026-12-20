@@ -106,3 +106,61 @@
 .tabbar__tab.active .tabbar__icon {
   background: var(--lime);
 }
+
+/* J2 · paste bar on pages other than a board: at the top, clear of the tab bar. */
+.paste-top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 40;
+  padding: 10px 4px 4px;
+}
+
+/* "Where does it go?" rows (project, board) in the paste flow. */
+.switch-row.pick-row {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.switch-row.pick-row:first-child {
+  border-top: 0;
+}
+
+.pick-row__icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pick-new {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pick-new .input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.pick-back {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}

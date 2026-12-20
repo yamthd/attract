@@ -1,6 +1,6 @@
-import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { findUrl } from '../../lib/url';
+import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { findUrl, sameLink } from '../../lib/url';
 import { countStickers, useStore } from '../../store/store';
 import { ideaPicture, sortStickers, type Idea, type Sticker } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
@@ -14,9 +14,11 @@ import { BriefSetupSheet } from '../brief/BriefSetupSheet';
 import { AddIdeaSheet } from '../studio/AddIdeaSheet';
 import { IdeaSheet } from '../studio/IdeaSheet';
 import { BoardSwitcherSheet } from './BoardSwitcherSheet';
+import { FreshContext } from './fresh';
 import { GroupSheet } from './GroupSheet';
 import { groupMembers, groupTitle } from './group';
 import { IdeaCanvas } from './IdeaCanvas';
+import { rememberBoard } from './lastBoard';
 import { PasteSheet } from './PasteSheet';
 import { StickerDrawer } from './StickerDrawer';
 import { TidyView } from './TidyView';
@@ -41,6 +43,7 @@ function readDismissed(): boolean {
 export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const params = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const projectId = inbox ? null : (params.projectId ?? null);
   const boardId = inbox || params.boardId === LOOSE ? null : (params.boardId ?? null);
@@ -56,6 +59,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const addBoard = useStore((s) => s.addBoard);
   const renameBoard = useStore((s) => s.renameBoard);
   const deleteBoard = useStore((s) => s.deleteBoard);
+  const deleteIdea = useStore((s) => s.deleteIdea);
 
   const ideas = useMemo(
     () =>
@@ -86,6 +90,21 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const [rename, setRename] = useState(false);
   const [newBoard, setNewBoard] = useState(false);
   const [setup, setSetup] = useState(false);
+  // Cards added during this visit (or brought here by the paste bar on another page) wear "ใหม่".
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(
+    () => new Set((location.state as { fresh?: string[] } | null)?.fresh ?? []),
+  );
+
+  useEffect(() => {
+    if (boardId) rememberBoard(boardId);
+  }, [boardId]);
+
+  useEffect(() => {
+    // Don't bring the "ใหม่" tags back on reload.
+    if ((location.state as { fresh?: string[] } | null)?.fresh) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   if (!inbox && !project) return <Navigate to="/studio" replace />;
   if (boardId && !board) return <Navigate to={`/studio/${projectId}`} replace />;
@@ -170,9 +189,26 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
     window.addEventListener('pointercancel', end);
   };
 
+  /** New cards on this board: tag them "ใหม่" and offer a sticker or undo. */
+  const announce = (added: Idea[], text: string) => {
+    if (!added.length) return;
+    setFresh((prev) => new Set([...prev, ...added.map((i) => i.id)]));
+    toast.show(text, [
+      {
+        label: '+ สติกเกอร์',
+        onClick: () => (added.length === 1 ? setOpenId(added[0].id) : setStickerMode(true)),
+      },
+      { label: 'เลิกทำ', onClick: () => added.forEach((i) => deleteIdea(i.id)) },
+    ]);
+  };
+
   const paste = async () => {
     try {
       const url = findUrl(await navigator.clipboard.readText());
+      const same = url ? ideas.find((i) => i.url && sameLink(i.url, url)) : undefined;
+      if (same) {
+        return toast.show('ลิงก์นี้อยู่ในบอร์ดแล้ว', [{ label: 'ไปดู', onClick: () => setOpenId(same.id) }]);
+      }
       if (url) return setPasteUrl(url);
       toast.show('ในคลิปบอร์ดไม่มีลิงก์ · วางเองในช่องได้');
     } catch {
@@ -246,222 +282,228 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   );
 
   return (
-    <div className={`board-page ${stickerMode ? 'board-page--stickers' : ''}`}>
-      {tidy ? (
-        <TidyView
-          ideas={ideas}
-          initial={initial}
-          bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 280) : 230}
-          dropTargetId={dropTarget}
-          onTap={onCardTap}
-          hideFilters={stickerMode}
-          empty={emptyState}
-        />
-      ) : (
-        <IdeaCanvas
-          ideas={ideas}
-          initial={initial}
-          dropTargetId={dropTarget}
-          onTap={onCardTap}
-          onTapGroup={onGroupTap}
-          onGrouped={(members) => toast.show(`รวมเป็น${groupTitle(members)} แล้ว · ${members.length} ชิ้น`)}
-          empty={emptyState}
-        />
-      )}
-
-      <header className="board-head">
-        <IconButton icon="back" label="กลับ" to={back} />
-        <div className="board-head__title">
-          <h1>{title}</h1>
-          <p>
-            {stickerMode
-              ? armed
-                ? `แตะการ์ดเพื่อแปะ ${stickerLabel[armed]}`
-                : 'ลากสติกเกอร์ไปแปะได้เลย'
-              : subtitle}
-          </p>
-        </div>
-        {stickerMode ? (
-          <button
-            type="button"
-            className="btn btn--dark board-head__done"
-            onClick={exitStickerMode}
-          >
-            เสร็จ
-          </button>
+    <FreshContext.Provider value={fresh}>
+      <div className={`board-page ${stickerMode ? 'board-page--stickers' : ''}`}>
+        {tidy ? (
+          <TidyView
+            ideas={ideas}
+            initial={initial}
+            bottomSpace={stickerMode ? (drawerCollapsed ? 80 : 280) : 230}
+            dropTargetId={dropTarget}
+            onTap={onCardTap}
+            hideFilters={stickerMode}
+            empty={emptyState}
+          />
         ) : (
-          <IconButton icon="more" label="ตัวเลือกบอร์ด" onClick={() => setMenu(true)} />
+          <IdeaCanvas
+            ideas={ideas}
+            initial={initial}
+            dropTargetId={dropTarget}
+            onTap={onCardTap}
+            onTapGroup={onGroupTap}
+            onGrouped={(members) => toast.show(`รวมเป็น${groupTitle(members)} แล้ว · ${members.length} ชิ้น`)}
+            empty={emptyState}
+          />
         )}
-      </header>
 
-      {stickerMode ? (
-        <StickerDrawer
-          counts={counts}
-          armed={armed}
-          onArm={setArmed}
-          onDragStart={startStickerDrag}
-          collapsed={drawerCollapsed}
-          onCollapsedChange={setDrawerCollapsed}
-          onClose={exitStickerMode}
-        />
-      ) : (
-        <div className="board-bottom">
-          {pasteBar && !tidy && (
-            <div className="paste-bar">
-              <span className="paste-bar__icon">
-                <Icon name="link" size={18} strokeWidth={2} />
-              </span>
-              <span className="paste-bar__text">
-                <b>มีลิงก์ที่เพิ่งก๊อปมา?</b>
-                <span>กดวางเพื่อเก็บลงบอร์ดนี้</span>
-              </span>
-              <button type="button" className="paste-bar__go" onClick={paste}>
-                วาง
+        <header className="board-head">
+          <IconButton icon="back" label="กลับ" to={back} />
+          <div className="board-head__title">
+            <h1>{title}</h1>
+            <p>
+              {stickerMode
+                ? armed
+                  ? `แตะการ์ดเพื่อแปะ ${stickerLabel[armed]}`
+                  : 'ลากสติกเกอร์ไปแปะได้เลย'
+                : subtitle}
+            </p>
+          </div>
+          {stickerMode ? (
+            <button
+              type="button"
+              className="btn btn--dark board-head__done"
+              onClick={exitStickerMode}
+            >
+              เสร็จ
+            </button>
+          ) : (
+            <IconButton icon="more" label="ตัวเลือกบอร์ด" onClick={() => setMenu(true)} />
+          )}
+        </header>
+
+        {stickerMode ? (
+          <StickerDrawer
+            counts={counts}
+            armed={armed}
+            onArm={setArmed}
+            onDragStart={startStickerDrag}
+            collapsed={drawerCollapsed}
+            onCollapsedChange={setDrawerCollapsed}
+            onClose={exitStickerMode}
+          />
+        ) : (
+          <div className="board-bottom">
+            {pasteBar && !tidy && (
+              <div className="paste-bar">
+                <span className="paste-bar__icon">
+                  <Icon name="link" size={18} strokeWidth={2} />
+                </span>
+                <span className="paste-bar__text">
+                  <b>มีลิงก์ที่เพิ่งก๊อปมา?</b>
+                  <span>กดวางเพื่อเก็บลงบอร์ดนี้</span>
+                </span>
+                <button type="button" className="paste-bar__go" onClick={paste}>
+                  วาง
+                </button>
+                <button
+                  type="button"
+                  className="paste-bar__close"
+                  aria-label="ซ่อนแถบวางลิงก์"
+                  onClick={hidePasteBar}
+                >
+                  <Icon name="close" size={14} strokeWidth={2.4} />
+                </button>
+              </div>
+            )}
+
+            <div className="dock">
+              {series && (
+                <button
+                  type="button"
+                  className="dock__pill dock__boards"
+                  aria-label="สลับบอร์ดย่อย"
+                  onClick={() => setSwitcher(true)}
+                >
+                  <span className="dock__avatars" aria-hidden="true">
+                    {otherBoards.slice(0, 2).map((b, n) => {
+                      const pic = allIdeas.find((i) => i.boardId === b.id && ideaPicture(i));
+                      const img = pic && ideaPicture(pic);
+                      return img ? (
+                        <img key={b.id} src={img} alt="" />
+                      ) : (
+                        <span key={b.id} style={{ background: tones[n % tones.length] }} />
+                      );
+                    })}
+                    <span className="dock__more">
+                      {otherBoards.length > 2 ? `+${otherBoards.length - 2}` : '+'}
+                    </span>
+                  </span>
+                  <span>{boards.length} บอร์ด</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={`dock__pill dock__icon ${tidy ? 'dock__icon--on' : ''}`}
+                aria-label={tidy ? 'กลับไปมุมมองบอร์ด' : 'มุมมองรวม: เรียงการ์ดและกรอง'}
+                aria-pressed={tidy}
+                onClick={() => setTidy((t) => !t)}
+              >
+                <span className="dock__cards" aria-hidden="true">
+                  <span />
+                  <span />
+                </span>
               </button>
               <button
                 type="button"
-                className="paste-bar__close"
-                aria-label="ซ่อนแถบวางลิงก์"
-                onClick={hidePasteBar}
+                className="dock__pill dock__icon"
+                aria-label="ลิ้นชักสติกเกอร์"
+                onClick={() => setStickerMode(true)}
               >
-                <Icon name="close" size={14} strokeWidth={2.4} />
+                <span className="dock__stickers" aria-hidden="true">
+                  <span />
+                  <span />
+                </span>
+              </button>
+              <span className="dock__spacer" />
+              <button type="button" className="dock__fab" aria-label="จดไอเดีย" onClick={() => setAddIdea(true)}>
+                <Icon name="plus" size={26} strokeWidth={2} />
               </button>
             </div>
-          )}
-
-          <div className="dock">
-            {series && (
-              <button
-                type="button"
-                className="dock__pill dock__boards"
-                aria-label="สลับบอร์ดย่อย"
-                onClick={() => setSwitcher(true)}
-              >
-                <span className="dock__avatars" aria-hidden="true">
-                  {otherBoards.slice(0, 2).map((b, n) => {
-                    const pic = allIdeas.find((i) => i.boardId === b.id && ideaPicture(i));
-                    const img = pic && ideaPicture(pic);
-                    return img ? (
-                      <img key={b.id} src={img} alt="" />
-                    ) : (
-                      <span key={b.id} style={{ background: tones[n % tones.length] }} />
-                    );
-                  })}
-                  <span className="dock__more">
-                    {otherBoards.length > 2 ? `+${otherBoards.length - 2}` : '+'}
-                  </span>
-                </span>
-                <span>{boards.length} บอร์ด</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className={`dock__pill dock__icon ${tidy ? 'dock__icon--on' : ''}`}
-              aria-label={tidy ? 'กลับไปมุมมองบอร์ด' : 'มุมมองรวม: เรียงการ์ดและกรอง'}
-              aria-pressed={tidy}
-              onClick={() => setTidy((t) => !t)}
-            >
-              <span className="dock__cards" aria-hidden="true">
-                <span />
-                <span />
-              </span>
-            </button>
-            <button
-              type="button"
-              className="dock__pill dock__icon"
-              aria-label="ลิ้นชักสติกเกอร์"
-              onClick={() => setStickerMode(true)}
-            >
-              <span className="dock__stickers" aria-hidden="true">
-                <span />
-                <span />
-              </span>
-            </button>
-            <span className="dock__spacer" />
-            <button type="button" className="dock__fab" aria-label="จดไอเดีย" onClick={() => setAddIdea(true)}>
-              <Icon name="plus" size={26} strokeWidth={2} />
-            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {ghost && (
-        <span
-          className={`stk stk--${ghost.sticker} stk--ghost`}
-          style={{ left: ghost.x, top: ghost.y }}
-          aria-hidden="true"
-        >
-          {ghost.sticker === 'must' ? 'MUST HAVE' : stickerLabel[ghost.sticker]}
-        </span>
-      )}
+        {ghost && (
+          <span
+            className={`stk stk--${ghost.sticker} stk--ghost`}
+            style={{ left: ghost.x, top: ghost.y }}
+            aria-hidden="true"
+          >
+            {ghost.sticker === 'must' ? 'MUST HAVE' : stickerLabel[ghost.sticker]}
+          </span>
+        )}
 
-      <IdeaSheet ideaId={openId} onClose={() => setOpenId(null)} />
-      <GroupSheet
-        groupId={openGroup}
-        initial={initial}
-        onClose={() => setOpenGroup(null)}
-        onOpenIdea={(id) => {
-          setOpenGroup(null);
-          setOpenId(id);
-        }}
-      />
-      <AddIdeaSheet
-        open={addIdea}
-        onClose={() => setAddIdea(false)}
-        destination={destination}
-        onAdded={(n) => toast.show(`เก็บไอเดียแล้ว ${n} ชิ้น`)}
-      />
-      <PasteSheet
-        url={pasteUrl}
-        boardName={title}
-        onClose={() => setPasteUrl(null)}
-        onSave={(url, stickers) => {
-          addIdeas([{ projectId, boardId, type: 'link', url, text: '', stickers }]);
-          setPasteUrl(null);
-          toast.show('แปะการ์ดลิงก์แล้ว');
-        }}
-      />
-      <MenuSheet open={menu} title={title} items={menuItems} onClose={() => setMenu(false)} />
-      {project && (
-        <>
-          <BoardSwitcherSheet
-            open={switcher}
-            projectId={project.id}
-            currentId={boardId}
-            onNewBoard={() => setNewBoard(true)}
-            onClose={() => setSwitcher(false)}
-          />
-          <NameSheet
-            open={newBoard}
-            title="บอร์ดย่อยใหม่"
-            label="ชื่อ EP"
-            initial={`EP.${boards.length + 1}`}
-            submitLabel="สร้างบอร์ด"
-            onClose={() => setNewBoard(false)}
-            onSubmit={(n) => {
-              const b = addBoard(project.id, n);
-              navigate(`/studio/${project.id}/board/${b.id}`);
-            }}
-          />
-          <BriefSetupSheet
-            open={setup}
-            onClose={() => setSetup(false)}
-            projectId={project.id}
-            boardId={boardId}
-          />
-        </>
-      )}
-      {board && (
-        <NameSheet
-          open={rename}
-          title="เปลี่ยนชื่อบอร์ด"
-          label="ชื่อ EP"
-          initial={board.name}
-          onClose={() => setRename(false)}
-          onSubmit={(n) => renameBoard(board.id, n)}
+        <IdeaSheet ideaId={openId} onClose={() => setOpenId(null)} />
+        <GroupSheet
+          groupId={openGroup}
+          initial={initial}
+          onClose={() => setOpenGroup(null)}
+          onOpenIdea={(id) => {
+            setOpenGroup(null);
+            setOpenId(id);
+          }}
         />
-      )}
-      {toast.element}
-    </div>
+        <AddIdeaSheet
+          open={addIdea}
+          onClose={() => setAddIdea(false)}
+          destination={destination}
+          onAdded={(added) => {
+            const here = added.filter((i) => i.projectId === projectId && i.boardId === boardId);
+            if (here.length < added.length) return toast.show(`เก็บไอเดียแล้ว ${added.length} ชิ้น`);
+            announce(added, `เพิ่มลงบอร์ดแล้ว${added.length > 1 ? ` ${added.length} ชิ้น` : ''}`);
+          }}
+        />
+        <PasteSheet
+          url={pasteUrl}
+          boardName={title}
+          onClose={() => setPasteUrl(null)}
+          onSave={(url, stickers) => {
+            const added = addIdeas([{ projectId, boardId, type: 'link', url, text: '', stickers }]);
+            setPasteUrl(null);
+            announce(added, 'เพิ่มลงบอร์ดแล้ว');
+          }}
+        />
+        <MenuSheet open={menu} title={title} items={menuItems} onClose={() => setMenu(false)} />
+        {project && (
+          <>
+            <BoardSwitcherSheet
+              open={switcher}
+              projectId={project.id}
+              currentId={boardId}
+              onNewBoard={() => setNewBoard(true)}
+              onClose={() => setSwitcher(false)}
+            />
+            <NameSheet
+              open={newBoard}
+              title="บอร์ดย่อยใหม่"
+              label="ชื่อ EP"
+              initial={`EP.${boards.length + 1}`}
+              submitLabel="สร้างบอร์ด"
+              onClose={() => setNewBoard(false)}
+              onSubmit={(n) => {
+                const b = addBoard(project.id, n);
+                navigate(`/studio/${project.id}/board/${b.id}`);
+              }}
+            />
+            <BriefSetupSheet
+              open={setup}
+              onClose={() => setSetup(false)}
+              projectId={project.id}
+              boardId={boardId}
+            />
+          </>
+        )}
+        {board && (
+          <NameSheet
+            open={rename}
+            title="เปลี่ยนชื่อบอร์ด"
+            label="ชื่อ EP"
+            initial={board.name}
+            onClose={() => setRename(false)}
+            onSubmit={(n) => renameBoard(board.id, n)}
+          />
+        )}
+        {toast.element}
+      </div>
+    </FreshContext.Provider>
   );
 }

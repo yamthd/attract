@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fileToImage } from '../../lib/image';
 import { domainOf, findUrl, sourceBadge } from '../../lib/url';
 import { useStore, type NewIdea } from '../../store/store';
-import { STICKERS, sortStickers, type Sticker } from '../../store/types';
+import { STICKERS, sortStickers, type Idea, type Sticker } from '../../store/types';
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { stickerShort } from '../../ui/stickers';
@@ -14,8 +14,11 @@ interface AddIdeaSheetProps {
   onClose: () => void;
   /** Where the idea goes unless the user changes it. */
   destination?: DestinationValue;
-  onAdded?: (count: number) => void;
+  onAdded?: (ideas: Idea[]) => void;
 }
+
+/** Text typed into the sheet and closed without saving: it is there again next time the sheet opens. */
+const draft = { urlText: '', note: '' };
 
 /** I3 · เพิ่มไอเดีย: a link, pictures from the device, and/or a note, saved together. */
 export function AddIdeaSheet({ open, onClose, destination = '', onAdded }: AddIdeaSheetProps) {
@@ -27,15 +30,27 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const boards = useStore((s) => s.boards);
   const addIdeas = useStore((s) => s.addIdeas);
   const [where, setWhere] = useState<DestinationValue>(destination ?? '');
-  const [urlText, setUrlText] = useState('');
-  const [url, setUrl] = useState<string | null>(null);
+  const [urlText, setUrlText] = useState(draft.urlText);
+  const [url, setUrl] = useState<string | null>(() => (draft.urlText ? findUrl(draft.urlText) : null));
   const [images, setImages] = useState<string[]>([]);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(draft.note);
   const [stickers, setStickers] = useState<Sticker[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+
+  // Keep what was typed when the sheet closes without saving (cleared again on save).
+  const typed = useRef({ urlText, note, saved: false });
+  typed.current = { ...typed.current, urlText: url ?? urlText, note };
+  useEffect(
+    () => () => {
+      const t = typed.current;
+      draft.urlText = t.saved ? '' : t.urlText;
+      draft.note = t.saved ? '' : t.note;
+    },
+    [],
+  );
 
   const place = fromDestination(where, boards);
   const project = projects.find((p) => p.id === place.projectId);
@@ -106,8 +121,9 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const save = (target: { projectId: string | null; boardId: string | null }, only?: 'link') => {
     const ideas = collect(only);
     if (!ideas) return;
-    addIdeas(ideas.map((i) => ({ ...i, ...target })));
-    onAdded?.(ideas.length);
+    const added = addIdeas(ideas.map((i) => ({ ...i, ...target })));
+    typed.current.saved = true;
+    onAdded?.(added);
     onClose();
   };
 

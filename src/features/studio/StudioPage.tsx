@@ -117,7 +117,7 @@ export function StudioPage() {
       <AddIdeaSheet
         open={addIdea}
         onClose={() => setAddIdea(false)}
-        onAdded={(n) => toast.show(`เก็บไอเดียแล้ว ${n} ชิ้น`)}
+        onAdded={(added) => toast.show(`เก็บไอเดียแล้ว ${added.length} ชิ้น`)}
       />
       {toast.element}
     </>
