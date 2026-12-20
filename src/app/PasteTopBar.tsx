@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { findUrl } from '../lib/url';
-import { useStore } from '../store/store';
 import type { Idea } from '../store/types';
 import { Icon } from '../ui/Icon';
 import { useToast } from '../ui/useToast';
@@ -84,10 +83,8 @@ export function PasteTopBar() {
 
   const saved = (idea: Idea) => {
     setUrl(null);
-    const single = useStore.getState().projects.find((p) => p.id === idea.projectId)?.kind === 'single';
-    if (idea.boardId || single) {
-      // A single clip keeps its ideas on one board: that is the place chosen.
-      navigate(`/studio/${idea.projectId}/board/${idea.boardId ?? '_loose'}`, { state: { fresh: [idea.id] } });
+    if (idea.boardId) {
+      navigate(`/studio/${idea.projectId}/board/${idea.boardId}`, { state: { fresh: [idea.id] } });
     } else if (idea.projectId && pathname !== `/studio/${idea.projectId}`) {
       toast.show('เก็บแล้ว · ไว้จัดทีหลัง', [
         {

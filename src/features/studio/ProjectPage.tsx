@@ -51,19 +51,18 @@ export function ProjectPage() {
   const [setup, setSetup] = useState<{ boardId: string | null } | null>(null);
 
   if (!project) return <Navigate to="/studio" replace />;
-  const series = project.kind === 'series';
   const unboarded = ideas.filter((i) => !i.boardId);
   const briefedBoards = new Set(briefs.map((b) => b.boardId));
   const readyBoard = boards.find((b) => !briefedBoards.has(b.id) && ideas.some((i) => i.boardId === b.id));
 
-  const startBrief = () => setSetup({ boardId: series ? (readyBoard?.id ?? boards[0]?.id ?? null) : null });
+  const startBrief = () => setSetup({ boardId: readyBoard?.id ?? boards[0]?.id ?? null });
 
   return (
     <>
       <TopBar
         back="/studio"
         title={project.name}
-        subtitle={`${series ? `ซีรีส์ · ${boards.length} บอร์ดย่อย` : 'คลิปเดี่ยว'} · ${ideas.length} ชิ้น`}
+        subtitle={`${boards.length} บอร์ดย่อย · ${ideas.length} ชิ้น`}
         actions={<IconButton icon="more" label="ตัวเลือกโปรเจกต์" onClick={() => setMenu(true)} />}
       />
 
@@ -92,19 +91,8 @@ export function ProjectPage() {
           </button>
         )}
 
-        {tab === 'ideas' && !series && (
-          <Link to={`/studio/${project.id}/board/_loose`} className="board-tile board-tile--wide">
-            <BoardMini ideas={ideas} />
-            <span className="board-tile__foot">
-              <b>บอร์ดไอเดีย</b>
-              <span className="board-tile__status">
-                {ideas.length ? `${ideas.length} ชิ้น · แตะเพื่อเปิด` : 'ยังว่าง · แตะเพื่อเริ่ม'}
-              </span>
-            </span>
-          </Link>
-        )}
 
-        {tab === 'ideas' && series && (
+        {tab === 'ideas' && (
           <>
             {unboarded.length > 0 && (
               <section className="loose">
@@ -229,9 +217,7 @@ export function ProjectPage() {
         onClose={() => setMenu(false)}
         items={[
           { label: 'แก้ชื่อ / preset ตั้งต้น', icon: 'edit', onSelect: () => setEdit(true) },
-          ...(series
-            ? [{ label: 'เพิ่มบอร์ดย่อย', icon: 'plus' as const, onSelect: () => setNewBoard(true) }]
-            : []),
+          { label: 'เพิ่มบอร์ดย่อย', icon: 'plus', onSelect: () => setNewBoard(true) },
           {
             label: 'ลบโปรเจกต์',
             icon: 'trash',

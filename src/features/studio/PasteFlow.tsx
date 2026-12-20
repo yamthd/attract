@@ -48,9 +48,7 @@ function Flow({
 
   const start = projects.find((p) => p.id === startProject);
   const [projectId, setProjectId] = useState<string | null>(start?.id ?? null);
-  const [place, setPlace] = useState<Place | null>(
-    start && start.kind === 'single' ? { projectId: start.id, boardId: null } : null,
-  );
+  const [place, setPlace] = useState<Place | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
 
   const project = projects.find((p) => p.id === projectId);
@@ -179,14 +177,13 @@ function Flow({
               className="switch-row pick-row"
               onClick={() => {
                 setNaming(null);
-                if (p.kind === 'series') setProjectId(p.id);
-                else setPlace({ projectId: p.id, boardId: null });
+                setProjectId(p.id);
               }}
             >
               <Thumbs ideas={ideas.filter((i) => i.projectId === p.id)} />
               <span className="switch-row__body">
                 <b>{p.name}</b>
-                <span className="muted">{p.kind === 'series' ? `${count} บอร์ด` : 'คลิปเดี่ยว'}</span>
+                <span className="muted">{count} บอร์ด</span>
               </span>
               <Icon name="chevron" size={16} />
             </button>
@@ -210,8 +207,8 @@ function Flow({
         </button>
       </div>
       {nameField('ชื่อโปรเจกต์ใหม่', (name) => {
-        // Same default as "โปรเจกต์ใหม่": a series that starts with EP.1.
-        const created = addProject({ name, kind: 'series', presetId: presets[0]?.id ?? null });
+        // Same default as "โปรเจกต์ใหม่": a project that starts with EP.1.
+        const created = addProject({ name, presetId: presets[0]?.id ?? null });
         const board = addBoard(created.id, 'EP.1');
         setPlace({ projectId: created.id, boardId: board.id });
       })}

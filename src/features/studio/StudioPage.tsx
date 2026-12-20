@@ -55,7 +55,7 @@ export function StudioPage() {
               </Button>
             }
           >
-            โปรเจกต์คือที่รวมไอเดียของคลิปหรือซีรีส์หนึ่ง เช่น “รีวิวคาเฟ่” แล้วค่อยทำบรีฟจากไอเดียในนั้น
+            โปรเจกต์คือที่รวมไอเดียของงานหนึ่ง เช่น “รีวิวคาเฟ่” แล้วค่อยทำบรีฟจากไอเดียในนั้น
           </EmptyState>
         )}
 
@@ -70,10 +70,9 @@ export function StudioPage() {
               <Link to={`/studio/${project.id}`} className="project-card__head">
                 <Thumbs ideas={projectIdeas} size="lg" />
                 <span className="project-card__title">
-                  <span className="kind-chip">{project.kind === 'series' ? 'ซีรีส์' : 'คลิปเดี่ยว'}</span>
                   <b>{project.name}</b>
                   <span className="muted">
-                    {project.kind === 'series' ? `${projectBoards.length} บอร์ดย่อย` : 'ไม่แยกบอร์ดย่อย'}
+                    {projectBoards.length} บอร์ดย่อย
                   </span>
                 </span>
                 <Icon name="chevron" size={18} />
@@ -85,7 +84,7 @@ export function StudioPage() {
                   </span>
                   <b>{projectIdeas.length}</b>
                   <span className="split-tile__note">
-                    {project.kind === 'series' && unboarded ? `${unboarded} ยังไม่เข้าบอร์ด` : 'ทั้งหมด'}
+                    {unboarded ? `${unboarded} ยังไม่เข้าบอร์ด` : 'ทั้งหมด'}
                   </span>
                 </Link>
                 <Link to={`/studio/${project.id}?tab=briefs`} className="split-tile split-tile--dark">

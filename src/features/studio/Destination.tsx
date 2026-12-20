@@ -30,7 +30,7 @@ export function DestinationSelect({
       <option value="">ไอเดียรวม (ยังไม่ลงโปรเจกต์)</option>
       {projects.map((p) => (
         <optgroup key={p.id} label={p.name}>
-          <option value={`p:${p.id}`}>{p.kind === 'series' ? `${p.name} · ยังไม่ลงบอร์ด` : p.name}</option>
+          <option value={`p:${p.id}`}>{p.name} · ยังไม่ลงบอร์ด</option>
           {boards
             .filter((b) => b.projectId === p.id)
             .map((b) => (

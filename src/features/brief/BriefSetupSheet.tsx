@@ -79,7 +79,7 @@ function BriefSetupForm({ onClose, projectId, boardId: initialBoard }: BriefSetu
         <TextInput value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
 
-      {project.kind === 'series' && boards.length > 0 && (
+      {boards.length > 0 && (
         <Field label="ดึงของจาก">
           <select
             className="input"

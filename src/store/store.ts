@@ -12,7 +12,6 @@ import {
   type Preset,
   type ProfileInfo,
   type Project,
-  type ProjectKind,
   type Sticker,
 } from './types';
 
@@ -66,7 +65,7 @@ export type PresetFields = Omit<Preset, 'id' | 'createdAt'>;
 interface Actions {
   setName(name: string): void;
 
-  addProject(input: { name: string; kind: ProjectKind; presetId: string | null }): Project;
+  addProject(input: { name: string; presetId: string | null }): Project;
   updateProject(id: string, patch: Partial<Omit<Project, 'id' | 'createdAt'>>): void;
   deleteProject(id: string): void;
 
@@ -110,8 +109,8 @@ export const useStore = create<Data & Actions>()(
 
       setName: (name) => setState({ profile: { ...getState().profile, name } }),
 
-      addProject: ({ name, kind, presetId }) => {
-        const project: Project = { id: newId(), name, kind, presetId, createdAt: Date.now() };
+      addProject: ({ name, presetId }) => {
+        const project: Project = { id: newId(), name, presetId, createdAt: Date.now() };
         setState((s) => ({ projects: [project, ...s.projects] }));
         return project;
       },

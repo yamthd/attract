@@ -10,7 +10,7 @@ npm run dev
 
 ## What works
 
-- **Studio:** projects (series with EP boards, or a single clip), ideas from a link, pictures, a
+- **Studio:** projects (each with EP boards, plus a pile for ideas not on a board yet), ideas from a link, pictures, a
   note or a video from the device, and an "unsorted" pile.
 - **Video from the device (V1):** cut ranges, take frames, put stickers or a note on a moment; each
   range or frame becomes a card (nothing marked = the whole clip; over 10 minutes must be cut first).

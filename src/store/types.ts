@@ -14,13 +14,9 @@ export function primarySticker(stickers: readonly Sticker[]): Sticker | null {
   return sortStickers(stickers)[0] ?? null;
 }
 
-/** A series has EP boards; a single clip keeps its ideas in one place. */
-export type ProjectKind = 'series' | 'single';
-
 export interface Project {
   id: string;
   name: string;
-  kind: ProjectKind;
   /** Preset every new brief in this project starts from. */
   presetId: string | null;
   createdAt: number;

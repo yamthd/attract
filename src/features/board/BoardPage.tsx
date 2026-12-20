@@ -109,14 +109,11 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   if (!inbox && !project) return <Navigate to="/studio" replace />;
   if (boardId && !board) return <Navigate to={`/studio/${projectId}`} replace />;
 
-  const series = project?.kind === 'series';
-  const title = inbox ? 'ไอเดียรวม' : board ? board.name : series ? 'ยังไม่อยู่ในบอร์ดย่อย' : project!.name;
-  const subtitle = inbox
-    ? `ยังไม่จัดเข้าโปรเจกต์ · ${ideas.length} ชิ้น`
-    : `${board || series ? project!.name : 'คลิปเดี่ยว'} · ${ideas.length} ชิ้น`;
+  const title = inbox ? 'ไอเดียรวม' : board ? board.name : 'ยังไม่อยู่ในบอร์ดย่อย';
+  const subtitle = inbox ? `ยังไม่จัดเข้าโปรเจกต์ · ${ideas.length} ชิ้น` : `${project!.name} · ${ideas.length} ชิ้น`;
   const back = inbox ? '/studio' : `/studio/${projectId}`;
   const destination = inbox ? '' : boardId ? `b:${boardId}` : `p:${projectId}`;
-  const canBrief = Boolean(project && (board || !series));
+  const canBrief = Boolean(project && board);
   const counts = countStickers(ideas);
   const initial = name.trim().charAt(0) || 'ฉ';
 
@@ -367,7 +364,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
             )}
 
             <div className="dock">
-              {series && (
+              {project && (
                 <button
                   type="button"
                   className="dock__pill dock__boards"
