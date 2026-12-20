@@ -10,8 +10,13 @@ npm run dev
 
 ## What works
 
-- **Studio:** projects (series with EP boards, or a single clip), ideas from a link, pictures or a
-  note, and an "unsorted" pile.
+- **Studio:** projects (series with EP boards, or a single clip), ideas from a link, pictures, a
+  note or a video from the device, and an "unsorted" pile.
+- **Video from the device (V1):** cut ranges, take frames, put stickers or a note on a moment; each
+  range or frame becomes a card (nothing marked = the whole clip; over 10 minutes must be cut first).
+  The video file is kept only in this browser, apart from the app data, so it is not in backups.
+- **Paste bar:** on boards, and at the top of the other pages, where it asks for the project and
+  board. New cards get a "ใหม่" tag and an undo; a link already on the board is pointed out.
 - **Board (H1):** a free canvas. Drag cards anywhere (arrow keys also move a focused card); the
   position is saved. Sticker drawer: drag HOOK / MUST / HIGHLIGHT onto a card, or tap a sticker and
   then tap cards. Paste bar for a copied link, board switcher, and add-idea button.

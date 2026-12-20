@@ -753,6 +753,18 @@
 
 .app {
   /* ---------- Paste (H4) & board switcher ---------- */
+  /* Length of a video kept from the device. */
+  .bcard__len {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(27, 27, 24, 0.78);
+    color: #fff;
+    font: 600 11px var(--font-mono);
+  }
+
   /* Just added: "ใหม่" tag on the card's corner. */
   .bcard[data-fresh]::after {
     content: 'ใหม่';

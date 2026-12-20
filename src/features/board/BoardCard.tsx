@@ -1,4 +1,5 @@
 import { forwardRef, useContext, useState, type CSSProperties, type PointerEvent } from 'react';
+import { formatTime } from '../../lib/time';
 import { domainOf } from '../../lib/url';
 import { ideaPicture, type Idea } from '../../store/types';
 import { stickerLabel } from '../../ui/stickers';
@@ -113,7 +114,8 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
   const picture = ideaPicture(idea);
   const shown = picture && picture !== badPicture ? picture : undefined;
   const onPhoto = Boolean(shown);
-  const isVideo = !idea.image && idea.url && videoHosts.some((h) => domainOf(idea.url!).includes(h));
+  const isVideo =
+    Boolean(idea.clip) || (!idea.image && idea.url && videoHosts.some((h) => domainOf(idea.url!).includes(h)));
   return (
     <div {...common} className={`bcard bcard--${idea.type} ${state}`}>
       <div
@@ -151,6 +153,7 @@ export const BoardCard = forwardRef<HTMLDivElement, BoardCardProps>(function Boa
           </span>
         )}
         {idea.url && <SourceChip url={idea.url} className="bcard__src" />}
+        {idea.clip && <span className="bcard__len">{formatTime(idea.clip.end - idea.clip.start)}</span>}
       </div>
     </div>
   );

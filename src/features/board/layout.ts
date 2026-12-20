@@ -1,4 +1,4 @@
-import type { CardPos, Idea } from '../../store/types';
+import { ideaPicture, type CardPos, type Idea } from '../../store/types';
 import { isPillNote } from './cardKind';
 
 export interface Rect {
@@ -23,6 +23,8 @@ export const WORLD: Rect = { x: -3900, y: -3600, w: 8200, h: 8400 };
 export function estimateSize(idea: Idea): { w: number; h: number } {
   if (isPillNote(idea)) return { w: Math.min(260, 90 + idea.text.length * 8), h: 44 };
   if (idea.type === 'note') return { w: 156, h: 110 + Math.ceil(idea.text.length / 14) * 22 };
+  // A picture is at most 240px tall, plus the card's 6px edge.
+  if (ideaPicture(idea)) return { w: 160, h: 252 };
   if (idea.type === 'image') return { w: 160, h: 220 };
   return { w: 150, h: 220 };
 }
@@ -82,7 +84,10 @@ export function placeIdeas(
   const placed = new Map<string, CardPos>();
   const unplaced = ideas.filter((i) => !i.pos).sort((a, b) => a.createdAt - b.createdAt);
   for (const idea of unplaced) {
-    const size = measured(idea.id) ?? estimateSize(idea);
+    const guess = estimateSize(idea);
+    const size = measured(idea.id) ?? guess;
+    // Measured before its picture loaded, a picture card is still short: keep room for the picture.
+    if (ideaPicture(idea)) size.h = Math.max(size.h, guess.h);
     // Uneven offsets per card, so the board looks scattered rather than gridded.
     const spot = findFreeSpot(size, taken, view, Math.abs(tiltFor(`${idea.id}x`)) * 3);
     taken.push({ ...spot, ...size });

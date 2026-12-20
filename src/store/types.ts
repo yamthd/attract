@@ -50,6 +50,8 @@ export interface Idea {
   image?: string;
   /** A link's cover picture, found automatically: a small JPEG data URL, or the site's image URL. */
   thumb?: string;
+  /** A part of a video from the device (`image` is its first frame); the file is kept on the device. */
+  clip?: VideoClip;
   /** Stickers on the card, in brief order (none = empty). */
   stickers: Sticker[];
   /** Where the card is pinned on its board canvas (px, degrees). Unset = not placed yet. */
@@ -57,6 +59,13 @@ export interface Idea {
   /** Pile on the board this card is stacked in. */
   group?: IdeaGroup;
   createdAt: number;
+}
+
+/** Seconds `start`–`end` of a video kept on the device under `mediaId` (see lib/media). */
+export interface VideoClip {
+  mediaId: string;
+  start: number;
+  end: number;
 }
 
 /** Membership of a pile: cards dropped onto each other stack up (`at` orders the stack, newest on top). */

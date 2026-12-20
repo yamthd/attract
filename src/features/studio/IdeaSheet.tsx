@@ -7,6 +7,7 @@ import { DestinationSelect } from './Destination';
 import { fromDestination, toDestination } from './destinationValue';
 import { SourceChip } from '../board/SourceChip';
 import { ideaPicture } from '../../store/types';
+import { ClipPlayer } from '../video/ClipPlayer';
 
 const typeLabel = { link: 'จากลิงก์', image: 'รูป', note: 'จดเอง' };
 
@@ -30,7 +31,7 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
     <Sheet
       open
       onClose={onClose}
-      eyebrow={typeLabel[idea.type]}
+      eyebrow={idea.clip ? 'วิดีโอจากเครื่อง' : typeLabel[idea.type]}
       title="ไอเดีย"
       footer={
         <>
@@ -41,7 +42,11 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
         </>
       }
     >
-      {ideaPicture(idea) && <img className="idea-sheet__image" src={ideaPicture(idea)} alt="" />}
+      {idea.clip ? (
+        <ClipPlayer clip={idea.clip} poster={idea.image} />
+      ) : (
+        ideaPicture(idea) && <img className="idea-sheet__image" src={ideaPicture(idea)} alt="" />
+      )}
       {idea.url && (
         <div className="idea-sheet__link">
           <SourceChip url={idea.url} />

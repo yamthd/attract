@@ -6,6 +6,7 @@ import { STICKERS, sortStickers, type Idea, type Sticker } from '../../store/typ
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { stickerShort } from '../../ui/stickers';
+import { VideoEditor, type VideoIdea } from '../video/VideoEditor';
 import { DestinationSelect } from './Destination';
 import { fromDestination, type DestinationValue } from './destinationValue';
 
@@ -39,6 +40,8 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const [busy, setBusy] = useState(false);
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const [video, setVideo] = useState<File | null>(null);
 
   // Keep what was typed when the sheet closes without saving (cleared again on save).
   const typed = useRef({ urlText, note, saved: false });
@@ -123,6 +126,14 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
     if (!ideas) return;
     const added = addIdeas(ideas.map((i) => ({ ...i, ...target })));
     typed.current.saved = true;
+    onAdded?.(added);
+    onClose();
+  };
+
+  /** Pieces kept in the video editor go straight to the chosen place; the rest of the sheet stays a draft. */
+  const saveVideo = (pieces: VideoIdea[]) => {
+    const added = addIdeas(pieces.map((i) => ({ ...i, ...place })));
+    setVideo(null);
     onAdded?.(added);
     onClose();
   };
@@ -262,6 +273,17 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
             e.target.value = '';
           }}
         />
+        <input
+          ref={videoRef}
+          type="file"
+          accept="video/*"
+          hidden
+          onChange={(e) => {
+            const picked = e.target.files?.[0];
+            if (picked) setVideo(picked);
+            e.target.value = '';
+          }}
+        />
         <div className="dev-grid">
           <button type="button" className="dev" onClick={() => galleryRef.current?.click()}>
             <Icon name="image" size={22} />
@@ -270,11 +292,11 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
               <i>เลือกได้หลายรูป</i>
             </span>
           </button>
-          <button type="button" className="dev" disabled>
+          <button type="button" className="dev" onClick={() => videoRef.current?.click()}>
             <Icon name="play" size={22} />
             <span>
               <b>วิดีโอ</b>
-              <i>เร็ว ๆ นี้</i>
+              <i>ตัดเฉพาะช่วง</i>
             </span>
           </button>
           <button type="button" className="dev" onClick={() => cameraRef.current?.click()}>
@@ -347,6 +369,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
           {error}
         </p>
       )}
+      <VideoEditor file={video} whereLabel={shortWhere} onClose={() => setVideo(null)} onSave={saveVideo} />
     </Sheet>
   );
 }

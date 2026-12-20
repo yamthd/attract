@@ -12,6 +12,7 @@ const videoHosts = ['tiktok', 'youtu'];
 
 function kindOf(idea: Idea): Kind {
   if (idea.type === 'note') return 'text';
+  if (idea.clip) return 'video';
   if (!idea.image && idea.url && videoHosts.some((h) => domainOf(idea.url!).includes(h))) return 'video';
   return 'image';
 }

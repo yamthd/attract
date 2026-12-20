@@ -58,7 +58,7 @@ export interface Data {
   briefs: Brief[];
 }
 
-export type NewIdea = Pick<Idea, 'projectId' | 'boardId' | 'type' | 'text' | 'url' | 'image' | 'stickers'> & {
+export type NewIdea = Pick<Idea, 'projectId' | 'boardId' | 'type' | 'text' | 'url' | 'image' | 'stickers' | 'clip'> & {
   pos?: Idea['pos'];
 };
 export type PresetFields = Omit<Preset, 'id' | 'createdAt'>;

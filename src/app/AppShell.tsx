@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { pruneMedia } from '../lib/media';
 import { useStore } from '../store/store';
 import { PasteTopBar } from './PasteTopBar';
 import { TabBar } from './TabBar';
@@ -30,7 +31,12 @@ export function AppShell() {
 function useHydrated() {
   const [hydrated, setHydrated] = useState(() => useStore.persist.hasHydrated());
   useEffect(() => {
-    if (hydrated) return;
+    if (hydrated) {
+      // Videos from the device that no card uses any more (deleted, undone).
+      const used = new Set(useStore.getState().ideas.flatMap((i) => (i.clip ? [i.clip.mediaId] : [])));
+      pruneMedia(used).catch(() => {});
+      return;
+    }
     const unsub = useStore.persist.onFinishHydration(() => setHydrated(true));
     setHydrated(useStore.persist.hasHydrated());
     // Ask the browser not to evict the data when storage runs low.
