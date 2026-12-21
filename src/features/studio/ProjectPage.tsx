@@ -159,7 +159,6 @@ export function ProjectPage() {
               <button type="button" className="board-tile board-tile--new" onClick={() => setNewBoard(true)}>
                 <Icon name="plus" size={22} />
                 <b>บอร์ดย่อยใหม่</b>
-                <span className="muted">EP.{boards.length + 1}</span>
               </button>
             </div>
           </>
