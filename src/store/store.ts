@@ -2,9 +2,10 @@ import { del, get, set } from 'idb-keyval';
 import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { newId } from '../lib/id';
-import { buildBrief, type BriefSource } from './brief';
+import { buildBrief, upgradeBrief, type BriefSource } from './brief';
 import {
   STICKERS,
+  upgradeStickers,
   type Board,
   type Brief,
   type CardPos,
@@ -136,7 +137,9 @@ export const useStore = create<Data & Actions>()(
           boards: s.boards.filter((b) => b.id !== id),
           // Ideas stay in the project, just off the board.
           ideas: s.ideas.map((i) => (i.boardId === id ? { ...i, boardId: null } : i)),
-          briefs: s.briefs.map((b) => (b.boardId === id ? { ...b, boardId: null } : b)),
+          briefs: s.briefs.map((b) =>
+            b.boardIds.includes(id) ? { ...b, boardIds: b.boardIds.filter((x) => x !== id) } : b,
+          ),
         })),
 
       addIdeas: (inputs) => {
@@ -162,13 +165,8 @@ export const useStore = create<Data & Actions>()(
           ),
         })),
       deleteIdea: (id) =>
-        setState((s) => ({
-          ideas: dropLonelyGroups(s.ideas.filter((i) => i.id !== id)),
-          briefs: s.briefs.map((b) => ({
-            ...b,
-            shots: b.shots.map((shot) => (shot.ideaId === id ? { ...shot, ideaId: null } : shot)),
-          })),
-        })),
+        // Briefs keep their copy of the text; the picture just goes.
+        setState((s) => ({ ideas: dropLonelyGroups(s.ideas.filter((i) => i.id !== id)) })),
       groupIdeas: (ids, groupId, pos) => {
         const now = Date.now();
         setState((s) => ({
@@ -216,17 +214,26 @@ export const useStore = create<Data & Actions>()(
         })),
       deleteBrief: (id) => setState((s) => ({ briefs: s.briefs.filter((b) => b.id !== id) })),
 
-      replaceAll: (data) => setState({ ...emptyData, ...data, ideas: (data.ideas ?? []).map(normalizeIdea) }),
+      replaceAll: (data) =>
+        setState({
+          ...emptyData,
+          ...data,
+          ideas: (data.ideas ?? []).map(normalizeIdea),
+          briefs: (data.briefs ?? []).map(upgradeBrief),
+        }),
       clearAll: () => setState(emptyData),
     }),
     {
       name: 'attract-data',
-      version: 2,
+      version: 3,
       storage: idbStorage,
       // v1 cards had one `sticker`; v2 cards can have several.
       migrate: (persisted, version) => {
         const data = persisted as Data;
-        if (version < 2 && data?.ideas) return { ...data, ideas: data.ideas.map(normalizeIdea) };
+        // v3 renamed stickers to the brief template's slots (highlight → point, …).
+        // v3 also turned the shot-list brief into the 5-slot template.
+        if (version < 3 && data)
+          return { ...data, ideas: (data.ideas ?? []).map(normalizeIdea), briefs: (data.briefs ?? []).map(upgradeBrief) };
         return data;
       },
       partialize: ({ profile, projects, boards, ideas, presets, briefs }) => ({
@@ -263,9 +270,9 @@ export function countStickers(ideas: Idea[]): Record<Sticker | 'none', number> {
   return counts;
 }
 
-/** Brings a card saved by an older version (single `sticker`) up to date. */
-function normalizeIdea(idea: Idea & { sticker?: Sticker | null }): Idea {
-  if (Array.isArray(idea.stickers)) return idea;
+/** Brings a card saved by an older version (single `sticker`, old sticker names) up to date. */
+function normalizeIdea(idea: Idea & { sticker?: string | null }): Idea {
   const { sticker, ...rest } = idea;
-  return { ...rest, stickers: sticker ? [sticker] : [] };
+  const saved: string[] = Array.isArray(idea.stickers) ? idea.stickers : sticker ? [sticker] : [];
+  return { ...rest, stickers: upgradeStickers(saved) };
 }

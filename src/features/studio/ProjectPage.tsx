@@ -9,7 +9,6 @@ import { NameSheet } from '../../ui/NameSheet';
 import { TopBar } from '../../ui/TopBar';
 import { useToast } from '../../ui/useToast';
 import { BriefList } from '../brief/BriefList';
-import { BriefSetupSheet } from '../brief/BriefSetupSheet';
 import { AddIdeaSheet } from './AddIdeaSheet';
 import { EditProjectSheet } from './EditProjectSheet';
 import { domainOf } from '../../lib/url';
@@ -48,14 +47,13 @@ export function ProjectPage() {
   const [newBoard, setNewBoard] = useState(false);
   const [addIdea, setAddIdea] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [setup, setSetup] = useState<{ boardId: string | null } | null>(null);
 
   if (!project) return <Navigate to="/studio" replace />;
   const unboarded = ideas.filter((i) => !i.boardId);
-  const briefedBoards = new Set(briefs.map((b) => b.boardId));
+  const briefedBoards = new Set(briefs.flatMap((b) => b.boardIds));
   const readyBoard = boards.find((b) => !briefedBoards.has(b.id) && ideas.some((i) => i.boardId === b.id));
 
-  const startBrief = () => setSetup({ boardId: readyBoard?.id ?? boards[0]?.id ?? null });
+  const startBrief = () => navigate(`/brief/new?project=${project.id}`);
 
   return (
     <>
@@ -139,7 +137,7 @@ export function ProjectPage() {
             <div className="board-grid">
               {boards.map((board) => {
                 const boardIdeas = ideas.filter((i) => i.boardId === board.id);
-                const brief = briefs.find((b) => b.boardId === board.id);
+                const brief = briefs.find((b) => b.boardIds[0] === board.id);
                 return (
                   <Link key={board.id} to={`/studio/${project.id}/board/${board.id}`} className="board-tile">
                     <BoardMini ideas={boardIdeas} />
@@ -173,7 +171,7 @@ export function ProjectPage() {
                   <b>{readyBoard.name}</b>
                   <span>มีของ {ideas.filter((i) => i.boardId === readyBoard.id).length} ชิ้น</span>
                 </span>
-                <Button size="sm" onClick={() => setSetup({ boardId: readyBoard.id })}>
+                <Button size="sm" onClick={() => navigate(`/brief/new?project=${project.id}&boards=${readyBoard.id}`)}>
                   ทำบรีฟ
                 </Button>
               </section>
@@ -190,7 +188,7 @@ export function ProjectPage() {
                     </Button>
                   }
                 >
-                  แปะสติกเกอร์ HOOK / MUST / HIGHLIGHT ให้ไอเดียก่อน แล้วบรีฟจะดึงของมาเรียงให้
+                  แปะสติกเกอร์ TITLE / HOOK / POINT / OUTRO ให้ไอเดียก่อน แล้วบรีฟจะใส่ของลงเทมเพลตให้
                 </EmptyState>
               }
             />
@@ -250,12 +248,6 @@ export function ProjectPage() {
         onAdded={(added) => toast.show(`เก็บไอเดียแล้ว ${added.length} ชิ้น`)}
       />
       <IdeaSheet ideaId={openId} onClose={() => setOpenId(null)} />
-      <BriefSetupSheet
-        open={setup !== null}
-        onClose={() => setSetup(null)}
-        projectId={project.id}
-        boardId={setup?.boardId ?? null}
-      />
       {toast.element}
     </>
   );

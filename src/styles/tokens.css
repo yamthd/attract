@@ -39,20 +39,28 @@
   --moss: #b7c59a;
 
   /* Sticker categories (brief sections) */
+  --title-ink: #3b2f9e;
+  --title-bg: #e4e0ff;
   --hook-ink: #8a3200;
   --hook-bg: #ffe3d1;
-  --must-ink: #1d3fa8;
-  --must-bg: #dce5ff;
-  --highlight-ink: #6b5200;
-  --highlight-bg: #fff1b8;
-  --cta-ink: #4a5410;
-  --cta-bg: #ebf7b0;
-  --angle-ink: #1f5b45;
-  --angle-bg: #d6f0e4;
-  --music-ink: #5b2ea3;
-  --music-bg: #ebe0ff;
-  --broll-ink: #4d4a40;
-  --broll-bg: #e9e5da;
+  --point-ink: #1f5c36;
+  --point-bg: #d8f0e2;
+  --insert-ink: #1d3fa8;
+  --insert-bg: #dce5ff;
+  --text-ink: #2a2a26;
+  --text-bg: #f2f2ee;
+  --outro-ink: #8a1f4f;
+  --outro-bg: #fce0ec;
+  --cta-ink: #2e3a00;
+  --cta-bg: #ddf35b;
+  --sound-ink: #ffffff;
+  --sound-bg: #1b1b18;
+  --must-ink: #ffffff;
+  --must-bg: #1b1b18;
+  --ref-ink: #6b5200;
+  --ref-bg: #fff1b8;
+  --note-ink: #4d4a40;
+  --note-bg: #e9e5da;
 
   /* Elevation */
   --shadow-card: 0 8px 24px rgba(30, 30, 20, 0.06);

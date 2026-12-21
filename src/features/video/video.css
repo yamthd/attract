@@ -466,22 +466,40 @@
   flex: 1;
 }
 
+.veditor .vpin--title,
+.veditor .vrange--title {
+  background: var(--title-bg);
+  border-color: var(--title-ink);
+}
+
 .veditor .vpin--hook,
 .veditor .vrange--hook {
   background: var(--hook-bg);
   border-color: var(--hook-ink);
 }
 
-.veditor .vpin--must,
-.veditor .vrange--must {
-  background: var(--must-bg);
-  border-color: var(--must-ink);
+.veditor .vpin--point,
+.veditor .vrange--point {
+  background: var(--point-bg);
+  border-color: var(--point-ink);
 }
 
-.veditor .vpin--highlight,
-.veditor .vrange--highlight {
-  background: var(--highlight-bg);
-  border-color: var(--highlight-ink);
+.veditor .vpin--insert,
+.veditor .vrange--insert {
+  background: var(--insert-bg);
+  border-color: var(--insert-ink);
+}
+
+.veditor .vpin--text,
+.veditor .vrange--text {
+  background: var(--text-bg);
+  border-color: var(--text-ink);
+}
+
+.veditor .vpin--outro,
+.veditor .vrange--outro {
+  background: var(--outro-bg);
+  border-color: var(--outro-ink);
 }
 
 .veditor .vpin--cta,
@@ -490,51 +508,73 @@
   border-color: var(--cta-ink);
 }
 
-.veditor .vpin--angle,
-.veditor .vrange--angle {
-  background: var(--angle-bg);
-  border-color: var(--angle-ink);
+.veditor .vpin--sound,
+.veditor .vrange--sound {
+  background: var(--sound-bg);
+  border-color: var(--sound-ink);
 }
 
-.veditor .vpin--music,
-.veditor .vrange--music {
-  background: var(--music-bg);
-  border-color: var(--music-ink);
+.veditor .vpin--must,
+.veditor .vrange--must {
+  background: var(--must-bg);
+  border-color: var(--must-ink);
 }
 
-.veditor .vpin--broll,
-.veditor .vrange--broll {
-  background: var(--broll-bg);
-  border-color: var(--broll-ink);
+.veditor .vpin--ref,
+.veditor .vrange--ref {
+  background: var(--ref-bg);
+  border-color: var(--ref-ink);
+}
+
+.veditor .vpin--note,
+.veditor .vrange--note {
+  background: var(--note-bg);
+  border-color: var(--note-ink);
 }
 
 /* A range is see-through so the frames under it still show. */
+.veditor .vrange--title {
+  background: color-mix(in srgb, var(--title-bg) 55%, transparent);
+}
+
 .veditor .vrange--hook {
   background: color-mix(in srgb, var(--hook-bg) 55%, transparent);
 }
 
-.veditor .vrange--must {
-  background: color-mix(in srgb, var(--must-bg) 55%, transparent);
+.veditor .vrange--point {
+  background: color-mix(in srgb, var(--point-bg) 55%, transparent);
 }
 
-.veditor .vrange--highlight {
-  background: color-mix(in srgb, var(--highlight-bg) 55%, transparent);
+.veditor .vrange--insert {
+  background: color-mix(in srgb, var(--insert-bg) 55%, transparent);
+}
+
+.veditor .vrange--text {
+  background: color-mix(in srgb, var(--text-bg) 55%, transparent);
+}
+
+.veditor .vrange--outro {
+  background: color-mix(in srgb, var(--outro-bg) 55%, transparent);
 }
 
 .veditor .vrange--cta {
   background: color-mix(in srgb, var(--cta-bg) 55%, transparent);
 }
 
-.veditor .vrange--angle {
-  background: color-mix(in srgb, var(--angle-bg) 55%, transparent);
+.veditor .vrange--sound {
+  background: color-mix(in srgb, var(--sound-bg) 55%, transparent);
 }
 
-.veditor .vrange--music {
-  background: color-mix(in srgb, var(--music-bg) 55%, transparent);
+.veditor .vrange--must {
+  background: color-mix(in srgb, var(--must-bg) 55%, transparent);
 }
 
-.veditor .vrange--broll {
-  background: color-mix(in srgb, var(--broll-bg) 55%, transparent);
+.veditor .vrange--ref {
+  background: color-mix(in srgb, var(--ref-bg) 55%, transparent);
+}
+
+.veditor .vrange--note {
+  background: color-mix(in srgb, var(--note-bg) 55%, transparent);
 }
 
 .clip-player {

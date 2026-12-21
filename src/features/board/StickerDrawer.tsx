@@ -1,17 +1,21 @@
 import { useRef, type PointerEvent } from 'react';
 import { STICKERS, type Sticker } from '../../store/types';
 import { Icon } from '../../ui/Icon';
-import { stickerShort } from '../../ui/stickers';
+import { stickerLabel, stickerMeaning, stickerShort, stickerTextColor } from '../../ui/stickers';
 
-// Scattered over two rows of the tray, as if dropped there by hand.
-const pieces: Record<Sticker, { text: string; left: number; top: number; r: number }> = {
-  hook: { text: 'HOOK', left: 12, top: 14, r: -6 },
-  highlight: { text: 'HIGHLIGHT', left: 112, top: 12, r: 4 },
-  must: { text: 'MUST HAVE', left: 232, top: 16, r: -3 },
-  cta: { text: 'CTA', left: 16, top: 64, r: 4 },
-  angle: { text: 'ANGLE', left: 88, top: 62, r: -4 },
-  music: { text: 'MUSIC', left: 178, top: 66, r: 5 },
-  broll: { text: 'B-ROLL', left: 266, top: 62, r: -3 },
+// Scattered over the tray, as if dropped there by hand.
+const tilt: Record<Sticker, number> = {
+  title: -5,
+  hook: 3,
+  point: -2,
+  insert: 4,
+  text: -4,
+  outro: 2,
+  cta: -3,
+  sound: 5,
+  must: -2,
+  ref: 3,
+  note: -4,
 };
 
 interface StickerDrawerProps {
@@ -93,13 +97,10 @@ export function StickerDrawer({
               key={s}
               type="button"
               className={`stk stk--${s} ${armed === s ? 'stk--armed' : ''}`}
-              style={{
-                left: pieces[s].left,
-                top: pieces[s].top,
-                transform: `rotate(${pieces[s].r}deg)`,
-              }}
+              style={{ transform: `rotate(${tilt[s]}deg)` }}
+              title={stickerMeaning[s]}
               aria-pressed={armed === s}
-              aria-label={`สติกเกอร์ ${pieces[s].text} (ลากไปวางบนการ์ด หรือแตะแล้วแตะการ์ด)`}
+              aria-label={`สติกเกอร์ ${stickerLabel[s]} (ลากไปวางบนการ์ด หรือแตะแล้วแตะการ์ด)`}
               onPointerDown={(e) => onDragStart(s, e)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -108,7 +109,7 @@ export function StickerDrawer({
                 }
               }}
             >
-              {pieces[s].text}
+              {stickerLabel[s]}
             </button>
           ))}
           <span className="drawer__hint">ปล่อยบนการ์ด = แปะชิ้นนั้น · แปะซ้ำ = เอาออก</span>
@@ -119,7 +120,7 @@ export function StickerDrawer({
             {STICKERS.filter((s) => counts[s] > 0).map((s) => (
               <span key={s}>
                 {' · '}
-                <b style={{ color: `var(--${s}-ink)` }}>
+                <b style={{ color: stickerTextColor(s) }}>
                   {stickerShort[s]} {counts[s]}
                 </b>
               </span>

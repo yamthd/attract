@@ -4,7 +4,7 @@ import { useStore } from '../../store/store';
 import { ideaPicture, type Brief } from '../../store/types';
 import './brief.css';
 
-/** Brief cards: title, status, shot count and must-have progress. */
+/** Brief cards: name, status, number of points and must-have progress. */
 export function BriefList({ briefs, empty }: { briefs: Brief[]; empty: ReactNode }) {
   const boards = useStore((s) => s.boards);
   const ideas = useStore((s) => s.ideas);
@@ -13,10 +13,11 @@ export function BriefList({ briefs, empty }: { briefs: Brief[]; empty: ReactNode
   return (
     <ul className="brief-list">
       {briefs.map((brief) => {
-        const board = boards.find((b) => b.id === brief.boardId);
-        const done = brief.checklist.filter((c) => c.done).length;
-        const pictures = brief.shots
+        const board = boards.find((b) => b.id === brief.boardIds[0]);
+        const done = brief.must.filter((c) => c.done).length;
+        const pictures = brief.context
           .map((s) => {
+            if (s.image) return s.image;
             const idea = ideas.find((i) => i.id === s.ideaId);
             return idea && ideaPicture(idea);
           })
@@ -33,23 +34,23 @@ export function BriefList({ briefs, empty }: { briefs: Brief[]; empty: ReactNode
                 </span>
               )}
               <span className="brief-card__row">
-                <b className="brief-card__title">{brief.title}</b>
+                <b className="brief-card__title">{brief.name}</b>
                 <span className={`status-chip ${brief.status === 'final' ? 'status-chip--final' : ''}`}>
-                  {brief.status === 'final' ? 'ไฟนอลแล้ว' : 'ร่าง'}
+                  {brief.status === 'final' ? `ไฟนอล v${brief.version}` : 'ร่าง'}
                 </span>
               </span>
               <span className="label">
-                {[board?.name, `${brief.shots.length} ช็อต`, brief.shootDate && `ถ่าย ${brief.shootDate}`]
+                {[board?.name, `Context ${brief.context.length} ข้อ`, brief.channels.join(' · ')]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
-              {brief.checklist.length > 0 && (
+              {brief.must.length > 0 && (
                 <span className="brief-card__progress">
                   <span className="progress" aria-hidden="true">
-                    <span style={{ width: `${(done / brief.checklist.length) * 100}%` }} />
+                    <span style={{ width: `${(done / brief.must.length) * 100}%` }} />
                   </span>
                   <span>
-                    Must have {done}/{brief.checklist.length}
+                    Must have {done}/{brief.must.length}
                   </span>
                 </span>
               )}

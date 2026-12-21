@@ -551,7 +551,7 @@
   .dock__stickers span:first-child {
     left: 0;
     top: 2px;
-    background: var(--hook-bg);
+    background: var(--title-bg);
     transform: rotate(-8deg);
   }
 
@@ -664,7 +664,11 @@
 
   .drawer__tray {
     position: relative;
-    height: 148px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px 8px;
+    padding: 14px 12px 36px;
     border-radius: 20px;
     background-color: #f6f6f3;
     background-image: radial-gradient(var(--border) 1px, transparent 1px);
@@ -677,6 +681,12 @@
     bottom: 12px;
     font-size: 11px;
     color: var(--muted);
+  }
+
+  .drawer__tray .stk {
+    position: static;
+    height: 34px;
+    padding: 0 14px;
   }
 }
 
@@ -700,19 +710,34 @@
   cursor: grab;
 }
 
+.stk--title {
+  background: var(--title-bg);
+  color: var(--title-ink);
+}
+
 .stk--hook {
   background: var(--hook-bg);
   color: var(--hook-ink);
 }
 
-.stk--must {
-  background: var(--must-bg);
-  color: var(--must-ink);
+.stk--point {
+  background: var(--point-bg);
+  color: var(--point-ink);
 }
 
-.stk--highlight {
-  background: var(--highlight-bg);
-  color: var(--highlight-ink);
+.stk--insert {
+  background: var(--insert-bg);
+  color: var(--insert-ink);
+}
+
+.stk--text {
+  background: var(--text-bg);
+  color: var(--text-ink);
+}
+
+.stk--outro {
+  background: var(--outro-bg);
+  color: var(--outro-ink);
 }
 
 .stk--cta {
@@ -720,19 +745,30 @@
   color: var(--cta-ink);
 }
 
-.stk--angle {
-  background: var(--angle-bg);
-  color: var(--angle-ink);
+.stk--sound {
+  background: var(--sound-bg);
+  color: var(--sound-ink);
 }
 
-.stk--music {
-  background: var(--music-bg);
-  color: var(--music-ink);
+.stk--must {
+  background: var(--must-bg);
+  color: var(--must-ink);
 }
 
-.stk--broll {
-  background: var(--broll-bg);
-  color: var(--broll-ink);
+.stk--ref {
+  background: var(--ref-bg);
+  color: var(--ref-ink);
+}
+
+.stk--note {
+  background: var(--note-bg);
+  color: var(--note-ink);
+}
+
+.stk--text {
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 4px 10px rgba(30, 30, 20, 0.12);
 }
 
 .stk--armed {

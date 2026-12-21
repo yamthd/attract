@@ -2,8 +2,12 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './app/AppShell';
 import { BoardPage } from './features/board/BoardPage';
-import { BriefEditorPage } from './features/brief/BriefEditorPage';
-import { BriefSummaryPage } from './features/brief/BriefSummaryPage';
+import { BriefCheckPage } from './features/brief/BriefCheckPage';
+import { BriefContextPage } from './features/brief/BriefContextPage';
+import { BriefFinalPage } from './features/brief/BriefFinalPage';
+import { BriefNewPage, BriefSetupEditPage } from './features/brief/BriefNewPage';
+import { BriefPage } from './features/brief/BriefPage';
+import { BriefSheetPage } from './features/brief/BriefSheetPage';
 import { HomePage } from './features/home/HomePage';
 import { InsightPage } from './features/insight/InsightPage';
 import { ProfilePage } from './features/profile/ProfilePage';
@@ -25,8 +29,14 @@ export default function App() {
         <Route path="studio/inbox" element={<BoardPage inbox />} />
         <Route path="studio/:projectId" element={<ProjectPage />} />
         <Route path="studio/:projectId/board/:boardId" element={<BoardPage />} />
-        <Route path="brief/:briefId" element={<BriefEditorPage />} />
-        <Route path="brief/:briefId/summary" element={<BriefSummaryPage />} />
+        <Route path="brief/new" element={<BriefNewPage />} />
+        <Route path="brief/:briefId" element={<BriefPage />} />
+        <Route path="brief/:briefId/setup" element={<BriefSetupEditPage />} />
+        <Route path="brief/:briefId/context" element={<BriefContextPage />} />
+        <Route path="brief/:briefId/check" element={<BriefCheckPage />} />
+        <Route path="brief/:briefId/final" element={<BriefFinalPage />} />
+        <Route path="brief/:briefId/summary" element={<BriefFinalPage />} />
+        <Route path="brief/:briefId/sheet" element={<BriefSheetPage />} />
         <Route path="insight" element={<InsightPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>

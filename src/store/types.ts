@@ -1,8 +1,35 @@
 /** Sticker categories. Each becomes a section or shot tag of the brief. */
-export type Sticker = 'hook' | 'must' | 'highlight' | 'cta' | 'angle' | 'music' | 'broll';
+export type Sticker =
+  | 'title'
+  | 'hook'
+  | 'point'
+  | 'insert'
+  | 'text'
+  | 'outro'
+  | 'cta'
+  | 'sound'
+  | 'must'
+  | 'ref'
+  | 'note';
 
 /** Every sticker, in brief order (also the order a card's stickers are shown in). */
-export const STICKERS: Sticker[] = ['hook', 'must', 'highlight', 'cta', 'angle', 'music', 'broll'];
+export const STICKERS: Sticker[] = ['title', 'hook', 'point', 'insert', 'text', 'outro', 'cta', 'sound', 'must', 'ref', 'note'];
+
+/** Stickers from before the brief template, and what they became. */
+export const LEGACY_STICKERS: Record<string, Sticker> = {
+  highlight: 'point',
+  broll: 'insert',
+  music: 'sound',
+  angle: 'ref',
+};
+
+/** A saved sticker list in today's names (old names converted, unknown ones dropped). */
+export function upgradeStickers(stickers: readonly string[]): Sticker[] {
+  const out = stickers
+    .map((s) => (STICKERS.includes(s as Sticker) ? (s as Sticker) : LEGACY_STICKERS[s]))
+    .filter((s): s is Sticker => Boolean(s));
+  return sortStickers(out);
+}
 
 /** A card's stickers in brief order, without repeats. */
 export function sortStickers(stickers: readonly Sticker[]): Sticker[] {
@@ -95,15 +122,6 @@ export interface Preset {
 
 export type ShotTag = Sticker | 'kit';
 
-export interface Shot {
-  id: string;
-  title: string;
-  duration: string;
-  tag: ShotTag | null;
-  /** Idea the shot came from, for its picture and link. */
-  ideaId: string | null;
-}
-
 export interface CheckItem {
   id: string;
   text: string;
@@ -112,23 +130,76 @@ export interface CheckItem {
 
 export type BriefStatus = 'draft' | 'final';
 
+/** One piece in a slot of the brief: from an idea on a board, or added in the brief itself. */
+export interface BriefItem {
+  id: string;
+  text: string;
+  /** The idea it came from (its picture and link are shown); null = added in the brief. */
+  ideaId: string | null;
+  /** A picture or link added in the brief (ideas bring their own). */
+  image?: string;
+  url?: string;
+}
+
+/** A point of slot 3 · Context, with its own 3.1 inserts and 3.2 on-screen texts. */
+export interface ContextItem extends BriefItem {
+  inserts: BriefItem[];
+  texts: BriefItem[];
+  /** Optional rough timing ("0:05–0:12"). */
+  time?: string;
+  /** No footage yet: still to be shot. */
+  shoot?: boolean;
+}
+
+/** A slot that ends up with one piece: candidates from the stickers, one of them picked. */
+export interface PickSlot {
+  items: BriefItem[];
+  /** Id of the chosen item (null = none). */
+  pick: string | null;
+  /** Use the KIT part (Intro / Outro / CTA) for this slot. */
+  kit: boolean;
+  /** Left out of this clip on purpose (skippable and optional slots). */
+  off: boolean;
+}
+
+/** Template slots that hold one piece. */
+export type PickSlotKey = 'title' | 'hook' | 'outro' | 'cta';
+
+/** Where a piece can go when it is filed by hand. */
+export type SlotKey = PickSlotKey | 'context' | 'insert' | 'text' | 'sound' | 'must' | 'ref' | 'note';
+
 export interface Brief {
   id: string;
   projectId: string;
-  boardId: string | null;
-  title: string;
-  platform: string;
+  /** Boards the brief takes ideas from (ที่มา); the first is its home board. */
+  boardIds: string[];
+  /** Name of the clip in headers and on the sheet. */
+  name: string;
+  /** Where it goes up: TikTok, IG Reels, … (one post each, same brief). */
+  channels: string[];
+  /** Rough length ("15–30 วิ"), optional. */
   length: string;
-  goal: string;
-  shootDate: string;
   presetId: string | null;
-  hook: string;
-  shots: Shot[];
-  checklist: CheckItem[];
-  mood: string;
-  music: string;
+  title: PickSlot;
+  hook: PickSlot;
+  context: ContextItem[];
+  outro: PickSlot;
+  cta: PickSlot;
+  /** Inserts / texts not tied to a point yet. */
+  looseInserts: BriefItem[];
+  looseTexts: BriefItem[];
+  sound: BriefItem[];
+  /** Use the KIT music. */
+  soundKit: boolean;
+  must: CheckItem[];
+  refs: BriefItem[];
+  notes: BriefItem[];
+  /** Ideas without a sticker, waiting to be filed into a slot. */
+  unsorted: BriefItem[];
   caption: string;
   status: BriefStatus;
+  /** Bumped each time the brief is made final. */
+  version: number;
   createdAt: number;
   updatedAt: number;
 }

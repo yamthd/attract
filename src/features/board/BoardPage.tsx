@@ -10,7 +10,7 @@ import { MenuSheet, type MenuItem } from '../../ui/MenuSheet';
 import { NameSheet } from '../../ui/NameSheet';
 import { stickerLabel } from '../../ui/stickers';
 import { useToast } from '../../ui/useToast';
-import { BriefSetupSheet } from '../brief/BriefSetupSheet';
+import { BriefReadySheet } from '../brief/BriefReadySheet';
 import { AddIdeaSheet } from '../studio/AddIdeaSheet';
 import { IdeaSheet } from '../studio/IdeaSheet';
 import { BoardSwitcherSheet } from './BoardSwitcherSheet';
@@ -53,7 +53,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
   const allBoards = useStore((s) => s.boards);
   const allIdeas = useStore((s) => s.ideas);
   const name = useStore((s) => s.profile.name);
-  const brief = useStore((s) => (boardId ? s.briefs.find((b) => b.boardId === boardId) : undefined));
+  const brief = useStore((s) => (boardId ? s.briefs.find((b) => b.boardIds[0] === boardId) : undefined));
   const updateIdea = useStore((s) => s.updateIdea);
   const addIdeas = useStore((s) => s.addIdeas);
   const addBoard = useStore((s) => s.addBoard);
@@ -230,7 +230,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
 
   const menuItems: MenuItem[] = [
     ...(canBrief
-      ? [{ label: brief ? 'เปิดบรีฟ' : 'ทำบรีฟจาก EP นี้', icon: 'brief' as const, onSelect: openBrief }]
+      ? [{ label: brief ? 'เปิดบรีฟ' : 'ทำบรีฟจากบอร์ดนี้', icon: 'brief' as const, onSelect: openBrief }]
       : []),
     { label: 'โหมดแปะสติกเกอร์', icon: 'sticker', onSelect: () => setStickerMode(true) },
     {
@@ -425,7 +425,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
             style={{ left: ghost.x, top: ghost.y }}
             aria-hidden="true"
           >
-            {ghost.sticker === 'must' ? 'MUST HAVE' : stickerLabel[ghost.sticker]}
+            {stickerLabel[ghost.sticker]}
           </span>
         )}
 
@@ -481,12 +481,14 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
                 navigate(`/studio/${project.id}/board/${b.id}`);
               }}
             />
-            <BriefSetupSheet
-              open={setup}
-              onClose={() => setSetup(false)}
-              projectId={project.id}
-              boardId={boardId}
-            />
+            {boardId && (
+              <BriefReadySheet
+                open={setup}
+                onClose={() => setSetup(false)}
+                projectId={project.id}
+                boardId={boardId}
+              />
+            )}
           </>
         )}
         {board && (

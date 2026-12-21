@@ -25,7 +25,7 @@ const kinds: { id: KindFilter; label: string }[] = [
 ];
 
 // MUST first, as in the design; the rest in brief order.
-const stickerOrder: Sticker[] = ['must', ...STICKERS.filter((s) => s !== 'must')];
+const stickerOrder: Sticker[] = STICKERS;
 
 // A slight, steady tilt keeps the tidy grid feeling like the same scrapbook.
 const tilts = [-2, 2, 1.5, -2];
