@@ -5,6 +5,7 @@ import { slotLine } from '../../store/brief';
 import { ideaPicture } from '../../store/types';
 import { Button } from '../../ui/Button';
 import { TopBar } from '../../ui/TopBar';
+import { clipTypeOf } from '../../store/clipTypes';
 import { menuCards } from './menu';
 import { useBrief } from './useBrief';
 import './brief.css';
@@ -53,7 +54,7 @@ export function BriefSheetPage() {
                 the <span className="summary__script">{brief.name}</span> brief menu
               </h1>
               <p className="mono">
-                {[brief.name, project.name].join(' · ')}
+                {[clipTypeOf(brief).id && clipTypeOf(brief).name, brief.name, project.name].filter(Boolean).join(' · ')}
                 <br />
                 {[...brief.channels, brief.length].filter(Boolean).join(' · ') || '—'}
                 <br />
@@ -85,7 +86,9 @@ export function BriefSheetPage() {
               <section className="paper__ctx">
                 <div className="paper__row">
                   <h2>#context</h2>
-                  <span className="mono">{brief.context.length} ข้อ · เรียงตามลำดับในคลิป</span>
+                  <span className="mono">
+                    {brief.context.length} {clipTypeOf(brief).unit} · เรียงตามลำดับในคลิป
+                  </span>
                 </div>
                 <div className="paper__frames">
                   {brief.context.slice(0, 6).map((c, n) => {

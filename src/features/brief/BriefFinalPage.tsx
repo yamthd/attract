@@ -6,6 +6,7 @@ import { useStore } from '../../store/store';
 import { Button, IconButton } from '../../ui/Button';
 import { TopBar } from '../../ui/TopBar';
 import { useToast } from '../../ui/useToast';
+import { clipTypeOf } from '../../store/clipTypes';
 import { menuCards } from './menu';
 import { useBrief } from './useBrief';
 import './brief.css';
@@ -87,6 +88,7 @@ export function BriefFinalPage() {
           </h1>
           <dl className="summary__meta">
             {[
+              ['ประเภท', clipTypeOf(brief).id ? clipTypeOf(brief).name : ''],
               ['ลง', brief.channels.join(' · ')],
               ['ยาว', brief.length],
               ['KIT', preset?.name ?? ''],

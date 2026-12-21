@@ -1,3 +1,4 @@
+import { clipTypeOf, soundRequired } from './clipTypes';
 import { newId } from '../lib/id';
 import { domainOf } from '../lib/url';
 import { formatTime } from '../lib/time';
@@ -234,8 +235,16 @@ export function slotState(brief: Brief, key: (typeof SLOTS)[number]['key'], pres
 }
 
 /** Required slots still empty (the brief can't go final until there are none). */
-export function missingSlots(brief: Brief, preset: Preset | null) {
-  return SLOTS.filter((s) => s.need === 'req' && slotState(brief, s.key, preset) !== 'done');
+export function missingSlots(brief: Brief, preset: Preset | null): { key: string; label: string }[] {
+  const out: { key: string; label: string }[] = SLOTS.filter(
+    (s) => s.need === 'req' && slotState(brief, s.key, preset) !== 'done',
+  ).map((s) => ({ key: s.key, label: `ช่อง ${s.num} ${s.name}` }));
+  if (soundRequired(brief) && !hasSound(brief, preset)) out.unshift({ key: 'sound', label: 'เสียง/เพลง' });
+  return out;
+}
+
+export function hasSound(brief: Brief, preset: Preset | null): boolean {
+  return brief.sound.some((s) => s.text.trim()) || Boolean(brief.soundKit && preset?.music.trim());
 }
 
 /** Points marked as still to be shot. */
@@ -260,8 +269,10 @@ export function slotLine(brief: Brief, key: PickSlotKey, preset: Preset | null):
 
 /** Plain-text version of a brief, for sharing with the team. */
 export function briefToText(brief: Brief, preset: Preset | null): string {
+  const type = clipTypeOf(brief);
   const lines: string[] = [`บรีฟ: ${brief.name}`];
   const meta = [
+    type.id && type.name,
     brief.channels.length && `ลง ${brief.channels.join(' · ')}`,
     brief.length && `ยาว ${brief.length}`,
     preset && `KIT ${preset.name}`,
@@ -271,13 +282,17 @@ export function briefToText(brief: Brief, preset: Preset | null): string {
   if (title) lines.push('', '#title', title);
   const hook = slotLine(brief, 'hook', preset);
   if (hook) lines.push('', '#hook', hook);
-  if (brief.context.length) {
-    lines.push('', '#context');
+  const tools = (brief.tools ?? []).filter((t) => t.trim());
+  if (brief.context.length || tools.length) {
+    lines.push('', type.contextName ? `#context · ${type.contextName}` : '#context');
+    if (tools.length) lines.push(`ของที่ต้องใช้: ${tools.join(' · ')}`);
     brief.context.forEach((c, n) => {
       lines.push(`${n + 1}. ${c.text}${c.time ? ` (${c.time})` : ''}`);
       c.inserts.forEach((i) => lines.push(`   ▣ แทรก ${i.text}`));
       c.texts.forEach((t) => lines.push(`   T ข้อความ ${t.text}`));
     });
+    if (brief.pros?.trim()) lines.push(`ข้อดี: ${brief.pros.trim()}`);
+    if (brief.cons?.trim()) lines.push(`ข้อเสีย: ${brief.cons.trim()}`);
   }
   const sound = [
     brief.soundKit && preset?.music.trim() && `KIT ${preset.music.trim()}`,
@@ -290,7 +305,14 @@ export function briefToText(brief: Brief, preset: Preset | null): string {
   }
   const outro = slotLine(brief, 'outro', preset);
   const cta = slotLine(brief, 'cta', preset);
-  const caption = [outro && `Outro: ${outro}`, cta && `CTA: ${cta}`, brief.caption.trim(), preset?.hashtags.trim()];
+  const score = type.id === 'review' && brief.score ? ` (${brief.score} / 5)` : '';
+  const link = brief.ctaUrl?.trim() && !brief.cta.off ? brief.ctaUrl.trim() : '';
+  const caption = [
+    outro && `Outro: ${outro}${score}`,
+    (cta || link) && `CTA: ${[cta, link].filter(Boolean).join(' ')}`,
+    brief.caption.trim(),
+    preset?.hashtags.trim(),
+  ];
   if (caption.some(Boolean)) lines.push('', '#caption', ...caption.filter((c): c is string => Boolean(c)));
   if (brief.refs.length) lines.push('', '#mood', ...brief.refs.map((r) => `- ${r.text}${r.url ? ` ${r.url}` : ''}`));
   if (brief.notes.length) lines.push('', '#note', ...brief.notes.map((r) => `- ${r.text}`));

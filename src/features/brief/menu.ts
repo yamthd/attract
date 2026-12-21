@@ -1,3 +1,4 @@
+import { clipTypeOf } from '../../store/clipTypes';
 import { pickedItem, slotLine, toShoot } from '../../store/brief';
 import { ideaPicture, type Brief, type BriefItem, type Idea, type Preset } from '../../store/types';
 
@@ -18,6 +19,14 @@ function pictureOf(item: BriefItem | null | undefined, ideas: Idea[]): string | 
 /** The brief menu: one card per part that goes to the team (skipped slots left out). */
 export function menuCards(brief: Brief, preset: Preset | null, ideas: Idea[]): MenuCard[] {
   const shoot = toShoot(brief);
+  const type = clipTypeOf(brief);
+  const tools = (brief.tools ?? []).filter((t) => t.trim());
+  const proscons = [
+    brief.pros?.trim() && `ข้อดี ${brief.pros.trim()}`,
+    brief.cons?.trim() && `ข้อเสีย ${brief.cons.trim()}`,
+  ];
+  const score = type.id === 'review' && brief.score ? ` (${brief.score} / 5)` : '';
+  const link = !brief.cta.off ? (brief.ctaUrl?.trim() ?? '') : '';
   const hook = slotLine(brief, 'hook', preset);
   const sound = [
     brief.soundKit && preset?.music.trim() && `KIT ${preset.music.trim()}`,
@@ -27,7 +36,7 @@ export function menuCards(brief: Brief, preset: Preset | null, ideas: Idea[]): M
     .join(' + ');
   const outro = slotLine(brief, 'outro', preset);
   const cta = slotLine(brief, 'cta', preset);
-  const caption = [outro && `Outro ${outro}`, cta, brief.caption.trim(), preset?.hashtags.trim()]
+  const caption = [outro && `Outro ${outro}${score}`, cta, link, brief.caption.trim(), preset?.hashtags.trim()]
     .filter(Boolean)
     .join(' · ');
   const cards: (MenuCard | null)[] = [
@@ -50,8 +59,14 @@ export function menuCards(brief: Brief, preset: Preset | null, ideas: Idea[]): M
     brief.context.length
       ? {
           tag: '#context',
-          cap: `${brief.context.length} ข้อ`,
-          text: brief.context.map((c) => `${c.text}${shoot.includes(c) ? ' (ยังต้องถ่าย)' : ''}`).join(' · '),
+          cap: `${brief.context.length} ${type.unit}`,
+          text: [
+            tools.length && `ของที่ต้องใช้: ${tools.join(', ')}`,
+            ...brief.context.map((c) => `${c.text}${shoot.includes(c) ? ' (ยังต้องถ่าย)' : ''}`),
+            ...proscons,
+          ]
+            .filter(Boolean)
+            .join(' · '),
           picture: brief.context.map((c) => pictureOf(c, ideas)).find(Boolean),
         }
       : null,

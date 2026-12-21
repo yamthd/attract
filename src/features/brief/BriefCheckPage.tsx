@@ -42,7 +42,7 @@ export function BriefCheckPage() {
           <b>{missing.length ? `ยังขาด ${missing.length} ช่องบังคับ` : 'ช่องบังคับครบแล้ว'}</b>
           <span className="sm">
             {missing.length
-              ? `${missing.map((m) => `ช่อง ${m.num} ${m.name}`).join(' · ')} ยังว่าง · ช่องอื่นข้ามได้`
+              ? `${missing.map((m) => m.label).join(' · ')} ยังว่าง · ช่องอื่นข้ามได้`
               : 'พร้อมไปไฟนอล'}
           </span>
         </div>

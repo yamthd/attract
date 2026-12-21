@@ -130,6 +130,9 @@ export interface CheckItem {
 
 export type BriefStatus = 'draft' | 'final';
 
+/** '' = the main template. */
+export type ClipType = '' | 'talking' | 'vlog' | 'tutorial' | 'review' | 'trend' | 'carousel';
+
 /** One piece in a slot of the brief: from an idea on a board, or added in the brief itself. */
 export interface BriefItem {
   id: string;
@@ -197,6 +200,16 @@ export interface Brief {
   /** Ideas without a sticker, waiting to be filed into a slot. */
   unsorted: BriefItem[];
   caption: string;
+  /** Kind of clip; changes how slot 3 shows and what is suggested, never what is stored. */
+  clipType?: ClipType;
+  /** Tutorial: things needed, listed before the steps. */
+  tools?: string[];
+  /** Review: pros and cons, and the verdict score (1–5). */
+  pros?: string;
+  cons?: string;
+  score?: number | null;
+  /** Review: the CTA's link (shop / basket), kept apart from its words. */
+  ctaUrl?: string;
   status: BriefStatus;
   /** Bumped each time the brief is made final. */
   version: number;

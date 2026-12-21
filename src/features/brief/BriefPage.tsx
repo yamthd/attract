@@ -6,12 +6,14 @@ import {
   fillFromBoards,
   ideaSource,
   kitPart,
+  hasSound,
   missingSlots,
   putItem,
   slotState,
   slotTargets,
   takeItem,
 } from '../../store/brief';
+import { clipTypeOf, type ClipTypeInfo, type Extra } from '../../store/clipTypes';
 import { useStore } from '../../store/store';
 import type { Brief, BriefItem, ContextItem, Idea, PickSlotKey, Preset, SlotKey } from '../../store/types';
 import { Button, IconButton } from '../../ui/Button';
@@ -22,6 +24,7 @@ import { FillSheet, type FillTarget } from './FillSheet';
 import { ItemSheet } from './ItemSheet';
 import { KitTag, NeedTag, Thumb } from './parts';
 import { useBrief } from './useBrief';
+import { CtaLink, ProsCons, ScoreRow, SlideStrip, ToolsRow, TypePicker } from './variants';
 import './brief.css';
 
 /** A2s · บรีฟแบบง่าย: the 5-slot template filled from the stickers, plus sound, must-haves and the unsorted pile. */
@@ -43,6 +46,39 @@ export function BriefPage() {
   const filled = required.filter((s) => slotState(brief, s.key, preset) === 'done').length;
   const missing = missingSlots(brief, preset);
   const update = (next: Brief) => save(next);
+  const type = clipTypeOf(brief);
+  const soundReq = type.id === 'trend';
+  const suggested = (e: Extra) => type.suggest.includes(e);
+
+  const soundCard = (
+    <section className={`card bk ${soundReq && !hasSound(brief, preset) ? 'bk--missing' : ''}`}>
+      <div className="bk__head">
+        <b>เสียง/เพลง</b>
+        {soundReq ? <NeedTag need="req" /> : <NeedTag need="opt" />}
+        {!soundReq && suggested('sound') && <span className="need need--lime">แนะนำ</span>}
+      </div>
+      {soundReq && <p className="sm muted">Trend เดินตามเสียง · ใส่ชื่อเสียงต้นฉบับ (TikTok sound)</p>}
+      {preset?.music.trim() && (
+        <label className="brow">
+          <input type="checkbox" checked={brief.soundKit} onChange={(e) => save({ soundKit: e.target.checked })} />
+          <KitTag />
+          <span className="brow__main">{preset.music.trim()}</span>
+        </label>
+      )}
+      {brief.sound.map((item) => (
+        <button key={item.id} type="button" className="brow brow--btn" onClick={() => setEditing(item.id)}>
+          <span className="tag tag--sound">♪</span>
+          <span className="brow__main">
+            {item.text}
+            {item.ideaId && <span className="sm muted"> · ดึงจาก sound</span>}
+          </span>
+        </button>
+      ))}
+      <button type="button" className="brow brow--add" onClick={() => setFill({ slot: 'sound' })}>
+        + ใส่เสียง / เพลง
+      </button>
+    </section>
+  );
 
   const goFinal = () => {
     if (missing.length) {
@@ -57,8 +93,8 @@ export function BriefPage() {
     <>
       <TopBar
         back={`/studio/${project.id}${brief.boardIds[0] ? `/board/${brief.boardIds[0]}` : ''}`}
-        title={brief.name}
-        subtitle={project.name}
+        title={type.id ? `บรีฟ · ${type.name}` : brief.name}
+        subtitle={type.id ? brief.name : project.name}
         actions={<IconButton icon="more" label="เพิ่มเติม" onClick={() => setMenu(true)} />}
       />
 
@@ -97,6 +133,10 @@ export function BriefPage() {
           <span className="sm muted brief-setup__edit">แก้ ›</span>
         </Link>
 
+        <TypePicker brief={brief} onChange={update} />
+
+        {soundReq && soundCard}
+
         <section className="card bk bk--slots">
           <div className="bk__head">
             <b>โครงคลิป</b>
@@ -106,20 +146,39 @@ export function BriefPage() {
           </div>
           {SLOTS.map((s) =>
             s.key === 'context' ? (
-              <Slot key={s.key} num={s.num} name={s.name} need={s.need} empty={brief.context.length === 0}>
-                <ContextList
-                  brief={brief}
-                  ideas={ideas}
-                  onEdit={setEditing}
-                  onAddTo={(pointId, slot) => setFill({ slot, pointId })}
-                />
+              <Slot
+                key={s.key}
+                num={s.num}
+                name={type.contextName ? `${s.name} · ${type.contextName}` : s.name}
+                need={s.need}
+                hint={type.hints.context}
+                empty={brief.context.length === 0}
+              >
+                {type.id === 'tutorial' && <ToolsRow brief={brief} onChange={update} />}
+                {type.id === 'carousel' ? (
+                  <SlideStrip
+                    brief={brief}
+                    ideas={ideas}
+                    onEdit={setEditing}
+                    onAdd={() => setFill({ slot: 'context' })}
+                  />
+                ) : (
+                  <ContextList
+                    brief={brief}
+                    ideas={ideas}
+                    type={type}
+                    onEdit={setEditing}
+                    onAddTo={(pointId, slot) => setFill({ slot, pointId })}
+                  />
+                )}
+                {type.id === 'review' && <ProsCons brief={brief} onChange={update} />}
                 <div className="slot__actions">
                   <Button variant="soft" size="sm" onClick={() => setFill({ slot: 'context' })}>
-                    + เพิ่ม
+                    + เพิ่ม{type.id ? type.unit : ''}
                   </Button>
                   {brief.context.length > 0 && (
                     <Button variant="soft" size="sm" to={`/brief/${brief.id}/context`}>
-                      เรียง / ผูกภาพแทรก ›
+                      {type.id === 'carousel' ? 'สลับสไลด์ / ข้อความบนรูป ›' : 'เรียง / ผูกภาพแทรก ›'}
                     </Button>
                   )}
                 </div>
@@ -131,12 +190,16 @@ export function BriefPage() {
                 num={s.num}
                 name={s.name}
                 need={s.need}
+                hint={type.hints[s.key]}
+                skipNote={type.skips.includes(s.key as 'hook' | 'cta') ? type.skipNote : undefined}
                 brief={brief}
                 preset={preset}
                 onChange={update}
                 onAdd={() => setFill({ slot: s.key as SlotKey })}
                 onEdit={setEditing}
               >
+                {s.key === 'outro' && type.id === 'review' && <ScoreRow brief={brief} onChange={update} />}
+                {s.key === 'cta' && type.id === 'review' && <CtaLink brief={brief} onChange={update} />}
                 {s.key === 'cta' && (
                   <label className="caption">
                     <span className="label">แคปชัน</span>
@@ -179,38 +242,15 @@ export function BriefPage() {
           </section>
         )}
 
-        <section className="card bk">
-          <div className="bk__head">
-            <b>เสียง/เพลง</b>
-            <NeedTag need="opt" />
-          </div>
-          {preset?.music.trim() && (
-            <label className="brow">
-              <input type="checkbox" checked={brief.soundKit} onChange={(e) => save({ soundKit: e.target.checked })} />
-              <KitTag />
-              <span className="brow__main">{preset.music.trim()}</span>
-            </label>
-          )}
-          {brief.sound.map((item) => (
-            <button key={item.id} type="button" className="brow brow--btn" onClick={() => setEditing(item.id)}>
-              <span className="tag tag--sound">♪</span>
-              <span className="brow__main">
-                {item.text}
-                {item.ideaId && <span className="sm muted"> · ดึงจาก sound</span>}
-              </span>
-            </button>
-          ))}
-          <button type="button" className="brow brow--add" onClick={() => setFill({ slot: 'sound' })}>
-            + ใส่เสียง / เพลง
-          </button>
-        </section>
+        {!soundReq && soundCard}
 
-        <MustCard brief={brief} onChange={update} />
+        <MustCard brief={brief} onChange={update} type={type} />
 
         <ExtraCard
-          title="Mood / ตัวอย่าง"
+          title={type.id === 'trend' ? 'Mood · คลิปเทรนด์ต้นฉบับ' : 'Mood / ตัวอย่าง'}
           items={brief.refs}
           tag="ref"
+          suggested={suggested('ref')}
           ideas={ideas}
           onEdit={setEditing}
           onAdd={() => setFill({ slot: 'ref' })}
@@ -219,6 +259,7 @@ export function BriefPage() {
           title="โน้ต"
           items={brief.notes}
           tag="note"
+          suggested={suggested('note')}
           ideas={ideas}
           onEdit={setEditing}
           onAdd={() => setFill({ slot: 'note' })}
@@ -309,6 +350,7 @@ function Slot({
   num,
   name,
   need,
+  hint,
   empty,
   off,
   extra,
@@ -317,6 +359,7 @@ function Slot({
   num: number;
   name: string;
   need: 'req' | 'skip' | 'opt';
+  hint?: string;
   empty?: boolean;
   off?: boolean;
   extra?: React.ReactNode;
@@ -331,6 +374,7 @@ function Slot({
           <NeedTag need={need} />
           {extra}
         </div>
+        {hint && <p className="slot__hint">{hint}</p>}
         {children}
       </div>
     </div>
@@ -342,6 +386,8 @@ function PickSlotView({
   num,
   name,
   need,
+  hint,
+  skipNote,
   brief,
   preset,
   onChange,
@@ -353,6 +399,8 @@ function PickSlotView({
   num: number;
   name: string;
   need: 'req' | 'skip' | 'opt';
+  hint?: string;
+  skipNote?: string;
   brief: Brief;
   preset: Preset | null;
   onChange: (next: Brief) => void;
@@ -371,18 +419,21 @@ function PickSlotView({
       num={num}
       name={name}
       need={need}
+      hint={slot.off ? undefined : hint}
       empty={empty}
       off={slot.off}
       extra={
         canSkip && (
           <button type="button" className="slot__skip" onClick={() => set({ off: !slot.off })}>
-            {slot.off ? 'เปิดใช้' : need === 'skip' ? 'ข้ามช่องนี้' : 'ไม่ใส่'}
+            {slot.off ? '+ ใส่' : need === 'skip' ? 'ข้ามช่องนี้' : 'ไม่ใส่'}
           </button>
         )
       }
     >
       {slot.off ? (
-        <p className="sm muted">{need === 'skip' ? 'ข้ามแล้ว · ไม่ขึ้นในบรีฟที่ส่งทีม' : 'ไม่ใส่ (ไม่บังคับ)'}</p>
+        <p className="sm muted">
+          {skipNote ? `ข้าม · ${skipNote}` : need === 'skip' ? 'ข้ามแล้ว · ไม่ขึ้นในบรีฟที่ส่งทีม' : 'ไม่ใส่ (ไม่บังคับ)'}
+        </p>
       ) : (
         <div className="slot__vals">
           {kit && (
@@ -427,9 +478,11 @@ export function ContextList({
   onEdit,
   onAddTo,
   dragHandle,
+  type,
 }: {
   brief: Brief;
   ideas: Idea[];
+  type?: ClipTypeInfo;
   onEdit: (id: string) => void;
   onAddTo?: (pointId: string, slot: 'insert' | 'text') => void;
   dragHandle?: (point: ContextItem, n: number) => React.ReactNode;
@@ -452,6 +505,8 @@ export function ContextList({
                 {point.time && <span className="mono sm muted"> {point.time}</span>}
               </button>
               <span className={`sm ${shoot ? 'warn' : 'muted'}`}>
+                {type?.id === 'vlog' && !shoot && `ฟุต ${point.inserts.length} ชิ้น · `}
+                {type?.id && type.id !== 'vlog' && !shoot && `${type.itemLine} · `}
                 {shoot
                   ? 'ยังไม่มีฟุต · ต้องถ่าย'
                   : idea
@@ -493,13 +548,14 @@ export function ContextList({
   );
 }
 
-function MustCard({ brief, onChange }: { brief: Brief; onChange: (next: Brief) => void }) {
+function MustCard({ brief, onChange, type }: { brief: Brief; onChange: (next: Brief) => void; type: ClipTypeInfo }) {
   const [text, setText] = useState('');
   const done = brief.must.filter((m) => m.done).length;
   return (
     <section className="card bk">
       <div className="bk__head">
-        <span className="tag tag--must">ต้องมี · เช็กก่อนถ่าย</span>
+        <span className="tag tag--must">{type.id === 'review' ? 'ต้องมี · ข้อบังคับแบรนด์' : 'ต้องมี · เช็กก่อนถ่าย'}</span>
+        {type.suggest.includes('must') && !brief.must.length && <span className="need need--lime">แนะนำ</span>}
         <span className="mono sm">
           {done} / {brief.must.length}
         </span>
@@ -556,6 +612,7 @@ function ExtraCard({
   title,
   items,
   tag,
+  suggested,
   ideas,
   onEdit,
   onAdd,
@@ -563,6 +620,7 @@ function ExtraCard({
   title: string;
   items: BriefItem[];
   tag: 'ref' | 'note';
+  suggested?: boolean;
   ideas: Idea[];
   onEdit: (id: string) => void;
   onAdd: () => void;
@@ -570,7 +628,7 @@ function ExtraCard({
   if (!items.length)
     return (
       <button type="button" className="extra-add" onClick={onAdd}>
-        + {title} <NeedTag need="opt" />
+        + {title} {suggested ? <span className="need need--lime">แนะนำ</span> : <NeedTag need="opt" />}
       </button>
     );
   return (
