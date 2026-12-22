@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useStore } from '../../store/store';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
@@ -17,7 +17,9 @@ export function StudioPage() {
   const ideas = useStore((s) => s.ideas);
   const briefs = useStore((s) => s.briefs);
   const [newProject, setNewProject] = useState(false);
-  const [addIdea, setAddIdea] = useState(false);
+  // `?add=1` (from the Home Screen widget's `#add` link) opens the add sheet straight away.
+  const [params, setParams] = useSearchParams();
+  const [addIdea, setAddIdea] = useState(() => params.get('add') === '1');
   const toast = useToast();
 
   const inbox = useMemo(() => ideas.filter((i) => i.projectId === null), [ideas]);
@@ -115,7 +117,10 @@ export function StudioPage() {
       <NewProjectSheet open={newProject} onClose={() => setNewProject(false)} />
       <AddIdeaSheet
         open={addIdea}
-        onClose={() => setAddIdea(false)}
+        onClose={() => {
+          setAddIdea(false);
+          if (params.has('add')) setParams({}, { replace: true });
+        }}
         onAdded={(added) => toast.show(`เก็บไอเดียแล้ว ${added.length} ชิ้น`)}
       />
       {toast.element}
