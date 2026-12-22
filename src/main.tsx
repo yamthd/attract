@@ -5,6 +5,7 @@ import { HashRouter } from 'react-router-dom';
 import './styles/global.css';
 import './ui/ui.css';
 import App from './App';
+import { startCloud } from './store/cloud';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -13,3 +14,5 @@ createRoot(document.getElementById('root')!).render(
     </HashRouter>
   </StrictMode>,
 );
+
+void startCloud();
