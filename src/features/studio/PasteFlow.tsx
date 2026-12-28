@@ -70,6 +70,7 @@ function Flow({
         <input
           className="input"
           aria-label={label}
+          placeholder={label}
           value={naming}
           onChange={(e) => setNaming(e.target.value)}
           autoFocus
@@ -138,7 +139,7 @@ function Flow({
               <span className="muted">อยู่ในโปรเจกต์นี้ กอง “ยังไม่อยู่ในบอร์ดย่อย”</span>
             </span>
           </button>
-          <button type="button" className="menu__item" onClick={() => setNaming(`EP.${mine.length + 1}`)}>
+          <button type="button" className="menu__item" onClick={() => setNaming('')}>
             <Icon name="plus" /> บอร์ดใหม่ในโปรเจกต์นี้
           </button>
         </div>
@@ -207,10 +208,9 @@ function Flow({
         </button>
       </div>
       {nameField('ชื่อโปรเจกต์ใหม่', (name) => {
-        // Same default as "โปรเจกต์ใหม่": a project that starts with EP.1.
+        // No board yet: the idea waits in the project's pile until the person makes and names one.
         const created = addProject({ name, presetId: presets[0]?.id ?? null });
-        const board = addBoard(created.id, 'EP.1');
-        setPlace({ projectId: created.id, boardId: board.id });
+        setPlace({ projectId: created.id, boardId: null });
       })}
     </Sheet>
   );

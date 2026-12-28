@@ -472,8 +472,8 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
             <NameSheet
               open={newBoard}
               title="บอร์ดย่อยใหม่"
-              label="ชื่อ EP"
-              initial={`EP.${boards.length + 1}`}
+              label="ชื่อบอร์ดย่อย"
+              placeholder="เช่น ร้านแรก, ตอนที่ 1"
               submitLabel="สร้างบอร์ด"
               onClose={() => setNewBoard(false)}
               onSubmit={(n) => {
@@ -495,7 +495,7 @@ export function BoardPage({ inbox = false }: { inbox?: boolean }) {
           <NameSheet
             open={rename}
             title="เปลี่ยนชื่อบอร์ด"
-            label="ชื่อ EP"
+            label="ชื่อบอร์ดย่อย"
             initial={board.name}
             onClose={() => setRename(false)}
             onSubmit={(n) => renameBoard(board.id, n)}

@@ -232,8 +232,8 @@ export function ProjectPage() {
       <NameSheet
         open={newBoard}
         title="บอร์ดย่อยใหม่"
-        label="ชื่อ EP"
-        initial={`EP.${boards.length + 1}`}
+        label="ชื่อบอร์ดย่อย"
+        placeholder="เช่น ร้านแรก, ตอนที่ 1"
         submitLabel="สร้างบอร์ด"
         onClose={() => setNewBoard(false)}
         onSubmit={(name) => {

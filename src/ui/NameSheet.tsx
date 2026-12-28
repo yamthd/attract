@@ -8,17 +8,26 @@ interface NameSheetProps {
   title: string;
   label: string;
   initial?: string;
+  placeholder?: string;
   submitLabel?: string;
   onSubmit: (name: string) => void;
   onClose: () => void;
 }
 
-/** Asks for one name (new EP board, rename). */
+/** Asks for one name (new board, rename). */
 export function NameSheet(props: NameSheetProps) {
   return props.open ? <NameForm {...props} /> : null;
 }
 
-function NameForm({ title, label, initial = '', submitLabel = 'บันทึก', onSubmit, onClose }: NameSheetProps) {
+function NameForm({
+  title,
+  label,
+  initial = '',
+  placeholder,
+  submitLabel = 'บันทึก',
+  onSubmit,
+  onClose,
+}: NameSheetProps) {
   const [name, setName] = useState(initial);
   const submit = () => {
     if (!name.trim()) return;
@@ -43,7 +52,7 @@ function NameForm({ title, label, initial = '', submitLabel = 'บันทึ�
         }}
       >
         <Field label={label}>
-          <TextInput value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          <TextInput placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </Field>
       </form>
     </Sheet>

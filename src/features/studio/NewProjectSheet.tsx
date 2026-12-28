@@ -5,7 +5,7 @@ import { Button } from '../../ui/Button';
 import { Field, TextInput } from '../../ui/Field';
 import { Sheet } from '../../ui/Sheet';
 
-/** Create a project: its name and the preset briefs start from. It opens on its first board, EP.1. */
+/** Create a project: its name and the preset briefs start from. It opens on its first board, named by the person. */
 export function NewProjectSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return open ? <NewProjectForm onClose={onClose} /> : null;
 }
@@ -16,12 +16,13 @@ function NewProjectForm({ onClose }: { onClose: () => void }) {
   const addBoard = useStore((s) => s.addBoard);
   const navigate = useNavigate();
   const [name, setName] = useState('');
+  const [boardName, setBoardName] = useState('');
   const [presetId, setPresetId] = useState<string>(presets[0]?.id ?? '');
 
   const create = () => {
-    if (!name.trim()) return;
+    if (!name.trim() || !boardName.trim()) return;
     const project = addProject({ name: name.trim(), presetId: presetId || null });
-    const board = addBoard(project.id, 'EP.1');
+    const board = addBoard(project.id, boardName.trim());
     navigate(`/studio/${project.id}/board/${board.id}`);
     onClose();
   };
@@ -32,8 +33,8 @@ function NewProjectForm({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title="โปรเจกต์ใหม่"
       footer={
-        <Button onClick={create} disabled={!name.trim()}>
-          สร้าง + เปิด EP.1
+        <Button onClick={create} disabled={!name.trim() || !boardName.trim()}>
+          สร้าง + เปิดบอร์ด
         </Button>
       }
     >
@@ -43,6 +44,14 @@ function NewProjectForm({ onClose }: { onClose: () => void }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
+        />
+      </Field>
+
+      <Field label="ชื่อบอร์ดย่อยแรก">
+        <TextInput
+          placeholder="เช่น ร้านแรก, ตอนที่ 1"
+          value={boardName}
+          onChange={(e) => setBoardName(e.target.value)}
         />
       </Field>
 
