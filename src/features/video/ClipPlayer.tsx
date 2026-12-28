@@ -42,7 +42,8 @@ export function ClipPlayer({ clip, poster }: { clip: VideoClip; poster?: string 
       {src ? (
         <video
           ref={ref}
-          src={src}
+          // `#t=` makes iPhone show the kept part's first frame instead of black.
+          src={`${src}#t=${clip.start}`}
           poster={poster}
           controls
           playsInline

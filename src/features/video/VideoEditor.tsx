@@ -54,18 +54,88 @@ function grab(video: HTMLVideoElement, maxSide = 480): string {
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 
-/** Moves the video to `t` and grabs that frame. */
-function grabAt(video: HTMLVideoElement, t: number, maxSide?: number): Promise<string> {
+/**
+ * iPhone browsers load a video's data but don't decode a frame until it plays, so a frame grabbed
+ * before that is black. Playing it muted for a moment (allowed without a tap) wakes the decoder.
+ */
+async function wake(video: HTMLVideoElement): Promise<void> {
+  if (video.readyState >= 2 && video.played.length) return;
+  const muted = video.muted;
+  video.muted = true;
+  try {
+    await video.play();
+    video.pause();
+  } catch {
+    // Not allowed here: frames come once the person presses play.
+  } finally {
+    video.muted = muted;
+  }
+  if (video.readyState < 2)
+    await new Promise<void>((resolve) => {
+      const timer = window.setTimeout(resolve, 1500);
+      video.addEventListener(
+        'loadeddata',
+        () => {
+          window.clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+}
+
+/** Waits until the frame at the current time is painted (iOS can fire `seeked` a little early). */
+function painted(video: HTMLVideoElement): Promise<void> {
   return new Promise((resolve) => {
-    const done = () => {
+    const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+    const timer = window.setTimeout(resolve, 250);
+    v.requestVideoFrameCallback?.(() => {
       window.clearTimeout(timer);
-      video.removeEventListener('seeked', done);
-      resolve(grab(video, maxSide));
-    };
-    const timer = window.setTimeout(done, 3000);
-    video.addEventListener('seeked', done);
-    video.currentTime = t;
+      resolve();
+    });
   });
+}
+
+/** True when a grabbed frame is (nearly) all black: the frame wasn't decoded. */
+function isBlank(video: HTMLVideoElement): boolean {
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 8;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return false;
+  try {
+    ctx.drawImage(video, 0, 0, 8, 8);
+    const d = ctx.getImageData(0, 0, 8, 8).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    return sum / (d.length / 4) < 12;
+  } catch {
+    return false;
+  }
+}
+
+/** Moves the video to `t` and grabs that frame. */
+async function grabAt(video: HTMLVideoElement, t: number, maxSide?: number): Promise<string> {
+  await wake(video);
+  const seekTo = (to: number) =>
+    new Promise<void>((resolve) => {
+      const done = () => {
+        window.clearTimeout(timer);
+        video.removeEventListener('seeked', done);
+        resolve();
+      };
+      const timer = window.setTimeout(done, 3000);
+      video.addEventListener('seeked', done);
+      video.currentTime = to;
+    });
+  await seekTo(t);
+  await painted(video);
+  // Still black: a real black frame, or one iOS hasn't drawn. Nudge once and look again.
+  if (isBlank(video)) {
+    await seekTo(Math.min(t + 0.1, Math.max(0, (video.duration || t) - 0.05)));
+    await painted(video);
+  }
+  return grab(video, maxSide);
 }
 
 const STRIP = 10;
@@ -83,6 +153,10 @@ function useFilmstrip(src: string, duration: number): string[] {
     video.muted = true;
     video.preload = 'auto';
     video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    // iOS loads only videos that are in the page: keep it there, out of sight.
+    video.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:0';
+    document.body.appendChild(video);
     video.src = src;
     const run = async () => {
       await new Promise<void>((resolve) => {
@@ -100,6 +174,7 @@ function useFilmstrip(src: string, duration: number): string[] {
       stopped = true;
       video.removeAttribute('src');
       video.load();
+      video.remove();
     };
   }, [src, duration]);
   return strip;
@@ -206,11 +281,13 @@ function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file
     setTool(null);
   };
 
-  const addFrame = () => {
+  const addFrame = async () => {
     const video = videoRef.current;
     if (!video || !duration) return;
     video.pause();
-    setFrames((all) => [...all, { id: newId(), t: video.currentTime, image: grab(video) }]);
+    const at = video.currentTime;
+    const image = isBlank(video) ? await grabAt(video, at) : grab(video);
+    setFrames((all) => [...all, { id: newId(), t: at, image }]);
     setTool(null);
   };
 
@@ -303,7 +380,11 @@ function Editor({ file, whereLabel, onClose, onSave }: VideoEditorProps & { file
             src={src}
             playsInline
             preload="auto"
-            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+            onLoadedMetadata={(e) => {
+              setDuration(e.currentTarget.duration || 0);
+              // Show the first frame instead of black on iPhone.
+              void wake(e.currentTarget).then(() => seek(0));
+            }}
             onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
             onSeeked={(e) => setT(e.currentTarget.currentTime)}
             onPlay={() => setPlaying(true)}
