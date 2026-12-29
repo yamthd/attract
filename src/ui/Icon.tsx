@@ -30,6 +30,7 @@ const paths = {
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
     </>
   ),
+  crop: <path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />,
   image: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="3" />

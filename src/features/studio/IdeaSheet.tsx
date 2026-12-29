@@ -9,6 +9,8 @@ import { fromDestination, toDestination } from './destinationValue';
 import { SourceChip } from '../board/SourceChip';
 import { ideaPicture } from '../../store/types';
 import { ClipPlayer } from '../video/ClipPlayer';
+import { ImageCropper } from '../crop/ImageCropper';
+import { Icon } from '../../ui/Icon';
 
 const typeLabel = { link: 'จากลิงก์', image: 'รูป', note: 'จดเอง' };
 
@@ -20,6 +22,7 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
   const deleteIdea = useStore((s) => s.deleteIdea);
   // Ask for a second tap instead of window.confirm, which the shared page blocks.
   const [confirming, setConfirming] = useState(false);
+  const [cropping, setCropping] = useState(false);
 
   if (!idea) return null;
 
@@ -47,7 +50,27 @@ export function IdeaSheet({ ideaId, onClose }: { ideaId: string | null; onClose:
       {idea.clip ? (
         <ClipPlayer clip={idea.clip} poster={idea.image} />
       ) : (
-        ideaPicture(idea) && <img className="idea-sheet__image" src={ideaPicture(idea)} alt="" />
+        ideaPicture(idea) &&
+        (idea.image ? (
+          <button type="button" className="idea-sheet__crop-open" onClick={() => setCropping(true)}>
+            <img className="idea-sheet__image" src={idea.image} alt="" />
+            <span className="idea-sheet__crop">
+              <Icon name="crop" size={16} strokeWidth={2.2} /> ครอปรูป
+            </span>
+          </button>
+        ) : (
+          <img className="idea-sheet__image" src={ideaPicture(idea)} alt="" />
+        ))
+      )}
+      {cropping && idea.image && (
+        <ImageCropper
+          src={idea.image}
+          onClose={() => setCropping(false)}
+          onDone={(image) => {
+            updateIdea(idea.id, { image });
+            setCropping(false);
+          }}
+        />
       )}
       {idea.url && (
         <div className="idea-sheet__link">

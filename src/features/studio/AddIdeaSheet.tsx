@@ -6,6 +6,7 @@ import { STICKERS, sortStickers, type Idea, type Sticker } from '../../store/typ
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { stickerShort } from '../../ui/stickers';
+import { ImageCropper } from '../crop/ImageCropper';
 import { VideoEditor, type VideoIdea } from '../video/VideoEditor';
 import { DestinationSelect } from './Destination';
 import { fromDestination, type DestinationValue } from './destinationValue';
@@ -42,6 +43,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const cameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
   const [video, setVideo] = useState<File | null>(null);
+  const [cropping, setCropping] = useState<number | null>(null);
 
   // Keep what was typed when the sheet closes without saving (cleared again on save).
   const typed = useRef({ urlText, note, saved: false });
@@ -58,11 +60,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
   const place = fromDestination(where, boards);
   const project = projects.find((p) => p.id === place.projectId);
   const board = boards.find((b) => b.id === place.boardId);
-  const whereLabel = board
-    ? `${project?.name} › ${board.name}`
-    : project
-      ? project.name
-      : 'ไอเดียรวม (ยังไม่ลงโปรเจกต์)';
+  const whereLabel = board ? `${project?.name} › ${board.name}` : project ? project.name : 'ไอเดียรวม (ยังไม่ลงโปรเจกต์)';
   const shortWhere = board ? board.name : project ? project.name : 'ไอเดียรวม';
 
   const acceptUrl = (text: string) => {
@@ -89,9 +87,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
     if (!files?.length) return;
     setBusy(true);
     try {
-      const read = await Promise.all(
-        [...files].filter((f) => f.type.startsWith('image/')).map((f) => fileToImage(f)),
-      );
+      const read = await Promise.all([...files].filter((f) => f.type.startsWith('image/')).map((f) => fileToImage(f)));
       setImages((prev) => [...prev, ...read]);
       setError('');
     } catch {
@@ -185,11 +181,7 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
         {url ? (
           <>
             <div className="link-preview">
-              <span
-                className="link-preview__thumb"
-                style={{ background: sourceBadge(url).color }}
-                aria-hidden="true"
-              />
+              <span className="link-preview__thumb" style={{ background: sourceBadge(url).color }} aria-hidden="true" />
               <span className="link-preview__body">
                 <span className="link-preview__domain">
                   <span className="link-preview__fav" style={{ background: sourceBadge(url).color }}>
@@ -311,9 +303,20 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
           <div className="image-picks">
             {images.map((src, n) => (
               <span key={n} className="image-picks__item">
-                <img src={src} alt={`รูปที่ ${n + 1}`} />
                 <button
                   type="button"
+                  className="image-picks__open"
+                  aria-label={`ครอปรูปที่ ${n + 1}`}
+                  onClick={() => setCropping(n)}
+                >
+                  <img src={src} alt="" />
+                  <span className="image-picks__crop">
+                    <Icon name="crop" size={14} strokeWidth={2.2} /> ครอป
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="image-picks__remove"
                   aria-label={`เอารูปที่ ${n + 1} ออก`}
                   onClick={() => setImages(images.filter((_, i) => i !== n))}
                 >
@@ -368,6 +371,17 @@ function AddIdeaForm({ onClose, destination, onAdded }: Omit<AddIdeaSheetProps, 
         <p className="form-error" role="alert">
           {error}
         </p>
+      )}
+      {cropping !== null && images[cropping] && (
+        <ImageCropper
+          src={images[cropping]}
+          title={`ครอปรูปที่ ${cropping + 1}`}
+          onClose={() => setCropping(null)}
+          onDone={(image) => {
+            setImages((all) => all.map((src, i) => (i === cropping ? image : src)));
+            setCropping(null);
+          }}
+        />
       )}
       <VideoEditor file={video} whereLabel={shortWhere} onClose={() => setVideo(null)} onSave={saveVideo} />
     </Sheet>
